@@ -8,7 +8,7 @@ Vue 3.5 (bundled, because MediaWiki 1.43 ships Vue 3.4 and Reka UI 2.11 needs 3.
 
 ## Commands
 
-Run in `client/` with Node 24 and pnpm 12 (`packageManager` in package.json):
+Run in `client/` with Node 26 and pnpm 12 (`packageManager` in package.json):
 
 | Command | Does |
 |---|---|
