@@ -392,7 +392,8 @@ test.describe('the example themes', () => {
         expect(await axe(page)).toEqual([])
         await openMenu(wiki, page)
         await expect(page.getByRole('menuitem').first()).toBeVisible()
-        await page.waitForFunction(() => document.getAnimations().every((a) => a.playState === 'finished'))
+        // GlowThread's own animations only: a skin's scroll-driven animation never finishes.
+        await page.waitForFunction(() => Array.from(document.querySelectorAll('#glowthread, #glowthread-portal')).every((el) => el.getAnimations({ subtree: true }).every((a) => a.playState === 'finished')))
         expect(await axe(page)).toEqual([])
       }
     })
