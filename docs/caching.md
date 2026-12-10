@@ -166,7 +166,7 @@ If your VCL sets a long `beresp.grace` for every object, an expired list can be 
 
 ## Varnish example
 
-The development wiki's [`dev/varnish/default.vcl`](../dev/varnish/default.vcl) is a complete, commented VCL for MediaWiki with the GlowThread carve-out, and `dev/varnish/test.sh` checks it with `varnishtest` on Varnish 9.0. Its rules marked `[GlowThread]` are the parts to copy. They need `import std;` at the top of the file. Replace `wiki.example.org` with your host name in lower case, and `/rest.php` with your `$wgRestPath`.
+The development wiki's [`dev/varnish/default.vcl`](../dev/varnish/default.vcl) is a complete, commented VCL for MediaWiki with the GlowThread carve-out, and `dev/varnish/test.sh` checks it with `varnishtest` on Varnish 9.1. Its rules marked `[GlowThread]` are the parts to copy. They need `import std;` at the top of the file. Replace `wiki.example.org` with your host name in lower case, and `/rest.php` with your `$wgRestPath`.
 
 **Top of `vcl_recv`.** Only Varnish may set the helper header:
 

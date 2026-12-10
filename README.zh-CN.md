@@ -217,7 +217,7 @@ GlowThread 不需要 CDN 也能工作。在 MediaWiki 前面部署 Varnish 时�
 
 ## 开发
 
-完整的开发用维基运行在 Docker 中，所以你的电脑上不需要安装 PHP 和 MediaWiki。浏览器代码、浏览器测试和截图需要 Node.js 24 和 pnpm。
+完整的开发用维基运行在 Docker 中，所以你的电脑上不需要安装 PHP 和 MediaWiki。浏览器代码、浏览器测试和截图需要 Node.js 26 和 pnpm。
 
 ### 启动开发用维基
 

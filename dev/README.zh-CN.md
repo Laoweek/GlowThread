@@ -145,7 +145,7 @@ MediaWiki 信任来自 Docker 网络的 `X-Forwarded-For`，所以测试可以�
 - **官方镜像，无需构建。** `mediawiki:1.43` 已包含 Apache、短 URL、APCu、intl 和自带的扩展。开发设置（`config/php.ini`、`config/apache-access.conf`）以挂载方式提供，所以没有需要构建或重新构建的东西。
 - **MariaDB 10.11。** 这是 MediaWiki 安装程序最常搭配使用的 LTS 版本，使用安装程序默认的二进制表。改用 MySQL 8.0 只需设置一个变量。
 - **不使用 Redis。** 没有任何东西需要它。数据库缓存由所有进程共用，而只用 APCu 的缓存对维护脚本不可见。
-- **Varnish 9.0**，使用基于 MediaWiki 手册的 VCL，这样缓存方面的错误（设置了 Cookie 的响应、从不被清除的列表）会先在这里暴露，而不是等到出现在带缓存的维基上。
+- **Varnish 9.1**，使用基于 MediaWiki 手册的 VCL，这样缓存方面的错误（设置了 Cookie 的响应、从不被清除的列表）会先在这里暴露，而不是等到出现在带缓存的维基上。
 
 ## 旧版模式和导入测试
 

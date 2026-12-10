@@ -217,7 +217,7 @@ GlowThread works without a CDN. With Varnish in front, logged-out readers get th
 
 ## Develop
 
-A complete development wiki runs in Docker, so PHP and MediaWiki need no install on your machine. Node.js 24 and pnpm are needed for the browser code, the browser tests and the screenshots.
+A complete development wiki runs in Docker, so PHP and MediaWiki need no install on your machine. Node.js 26 and pnpm are needed for the browser code, the browser tests and the screenshots.
 
 ### Start a development wiki
 
