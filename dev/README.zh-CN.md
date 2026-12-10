@@ -138,7 +138,7 @@ MediaWiki 信任来自 Docker 网络的 `X-Forwarded-For`，所以测试可以�
 - GlowThread：使用默认设置，另外允许在用户页上评论（`$wgGlowThreadNamespaces` 为主命名空间和 User）。`$wgGlowThreadLegacyCompat` 保持关闭（默认值），导入测试除外。
 - CDN：`$wgUseCdn`，向 Varnish 发送 PURGE，信任来自 Docker 网络的 `X-Forwarded-For`。
 
-第三方代码（`fetch.sh`，固定到确切的提交，已被 gitignore 忽略）：来自 Wikimedia Gerrit 上 REL1_43 分支的 CheckUser 和 MobileFrontend，Citizen 3.23.0，以及来自 https://github.com/nbdd0121/MW-FlowThread 的 FlowThread 1.3.3（它的最新发布版本，也是最后一个能在 MediaWiki 1.43 上运行的版本：之后 master 上的提交使用了 1.43 中没有的类名）。CheckUser 唯一的运行时依赖（firebase/php-jwt）由一个临时的 `composer:2.11.3` 容器安装。要更新固定的版本，请修改 `fetch.sh` 中的提交并删除对应的文件夹。
+第三方代码（`fetch.sh`，固定到确切的提交，已被 gitignore 忽略）：来自 Wikimedia Gerrit 上 REL1_43 分支的 CheckUser 和 MobileFrontend，Citizen 3.25.1，以及来自 https://github.com/nbdd0121/MW-FlowThread 的 FlowThread 1.3.3（它的最新发布版本，也是最后一个能在 MediaWiki 1.43 上运行的版本：之后 master 上的提交使用了 1.43 中没有的类名）。CheckUser 唯一的运行时依赖（firebase/php-jwt）由一个临时的 `composer:2.11.3` 容器安装。要更新固定的版本，请修改 `fetch.sh` 中的提交并删除对应的文件夹。
 
 为什么这样选择：
 

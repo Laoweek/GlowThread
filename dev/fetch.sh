@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Fetch the third-party code the dev wiki needs that the mediawiki:1.43 image does not ship.
 # Everything lands in dev/extensions and dev/skins (gitignored) and only ever runs inside the
-# containers. Pinned to exact commits, chosen on 2026-10-10:
-#   CheckUser      REL1_43 branch  e4471ddb (Wikimedia Gerrit, or its GitHub mirror)
-#   MobileFrontend REL1_43 branch  bbc93d3e (Wikimedia Gerrit, or its GitHub mirror)
-#   Citizen        v3.23.0 tag     0fb706df (needs MediaWiki >= 1.43)
+# containers. Pinned to exact commits, chosen on 2026-12-10:
+#   CheckUser      REL1_43 branch  365c0bd9 (Wikimedia Gerrit, or its GitHub mirror)
+#   MobileFrontend REL1_43 branch  e4d9ea8a (Wikimedia Gerrit, or its GitHub mirror)
+#   Citizen        v3.25.1 tag     cc4fbf51 (needs MediaWiki >= 1.43)
 #   FlowThread     v1.3.3 tag      89344e09 (2023-01-15), legacy mode only. Its newer master commits
 #                  type-hint MediaWiki\Skin\Skin, which MediaWiki 1.43 does not have, so every page
 #                  view fails there.
@@ -55,13 +55,13 @@ fetch() {
 	exit 1
 }
 
-fetch e4471ddb35c9a64ff9fa097103e3c17a5136d0db extensions/CheckUser \
+fetch 365c0bd9dbb1bae99fc48f4f5dcda26ce2b7211d extensions/CheckUser \
 	https://gerrit.wikimedia.org/r/mediawiki/extensions/CheckUser \
 	https://github.com/wikimedia/mediawiki-extensions-CheckUser.git
-fetch bbc93d3e00bfa7b96198da308b284735b28a58fb extensions/MobileFrontend \
+fetch e4d9ea8afaef71787acb5a020751e068574eaac4 extensions/MobileFrontend \
 	https://gerrit.wikimedia.org/r/mediawiki/extensions/MobileFrontend \
 	https://github.com/wikimedia/mediawiki-extensions-MobileFrontend.git
-fetch 0fb706dfbebea00bb40e6c58659b51eea51a504a skins/Citizen \
+fetch cc4fbf5112777f2009364af13d8fcee64765488e skins/Citizen \
 	https://github.com/StarCitizenTools/mediawiki-skins-Citizen.git
 fetch 89344e0949235e58f75a6dd2c2c5fd6a1729aa4e extensions/FlowThread \
 	https://github.com/nbdd0121/MW-FlowThread.git
