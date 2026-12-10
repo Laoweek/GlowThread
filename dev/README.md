@@ -145,7 +145,7 @@ Why these choices:
 - **Official image, no build.** `mediawiki:1.43` already has Apache, short URLs, APCu, intl and the bundled extensions. The dev settings (`config/php.ini`, `config/apache-access.conf`) are mounted, so there is nothing to build or rebuild.
 - **MariaDB 10.11.** The LTS release MediaWiki's installer is most often used with, with the installer's default binary tables. MySQL 8.0 stays one variable away.
 - **No Redis.** Nothing needs it. A database cache is shared by every process, an APCu-only cache would not be seen by maintenance scripts.
-- **Varnish 9.0** with a VCL based on MediaWiki's manual, so caching bugs (a response that sets a cookie, a list that is never purged) show up here before they reach a wiki with a cache.
+- **Varnish 9.1** with a VCL based on MediaWiki's manual, so caching bugs (a response that sets a cookie, a list that is never purged) show up here before they reach a wiki with a cache.
 
 ## Legacy mode and the import test
 

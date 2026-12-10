@@ -166,7 +166,7 @@ varnishlog -g request -q 'ReqMethod eq "PURGE" or ReqURL ~ "^/wiki/"' -i ReqMeth
 
 ## Varnish 示例
 
-开发用维基的 [`dev/varnish/default.vcl`](../../dev/varnish/default.vcl) 是一份完整、带注释的 MediaWiki VCL，包含 GlowThread 例外规则，`dev/varnish/test.sh` 在 Varnish 9.0 上用 `varnishtest` 检查它。其中标有 `[GlowThread]` 的规则就是需要复制的部分。它们需要在文件开头加上 `import std;`。把 `wiki.example.org` 替换为你的小写主机名，把 `/rest.php` 替换为你的 `$wgRestPath`。
+开发用维基的 [`dev/varnish/default.vcl`](../../dev/varnish/default.vcl) 是一份完整、带注释的 MediaWiki VCL，包含 GlowThread 例外规则，`dev/varnish/test.sh` 在 Varnish 9.1 上用 `varnishtest` 检查它。其中标有 `[GlowThread]` 的规则就是需要复制的部分。它们需要在文件开头加上 `import std;`。把 `wiki.example.org` 替换为你的小写主机名，把 `/rest.php` 替换为你的 `$wgRestPath`。
 
 **`vcl_recv` 开头。** 只有 Varnish 可以设置这个辅助头：
 

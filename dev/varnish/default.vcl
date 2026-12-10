@@ -21,7 +21,7 @@ vcl 4.0;
 # per page and sort order, which GlowThread purges whenever the list changes. Everything else
 # under /rest.php stays uncached. Rules marked [dev] only make sense in the dev stack.
 #
-# Tested by dev/varnish/test.sh (varnishtest with policy.vtc) on the stack's Varnish 9.0 image.
+# Tested by dev/varnish/test.sh (varnishtest with policy.vtc) on the stack's Varnish 9.1 image.
 import std;
 
 backend default {
