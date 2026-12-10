@@ -24,7 +24,7 @@ GLOWTHREAD_DEV_LOAD_TEST_COMMENTS=${GLOWTHREAD_DEV_LOAD_TEST_COMMENTS:-400}
 export GLOWTHREAD_SRC=${GLOWTHREAD_SRC:-..}
 WIKI="http://localhost:$GLOWTHREAD_DEV_PORT"
 # Composer, only to install CheckUser's runtime dependency (firebase/php-jwt).
-COMPOSER_IMAGE=composer:2.10.3
+COMPOSER_IMAGE=composer:2.11.3
 
 log() { printf '\033[1msetup:\033[0m %s\n' "$*"; }
 die() {
@@ -37,7 +37,7 @@ case "$GLOWTHREAD_DEV_LEGACY$GLOWTHREAD_DEV_LEGACY_COMPAT" in
 *) die "GLOWTHREAD_DEV_LEGACY and GLOWTHREAD_DEV_LEGACY_COMPAT must be 0 or 1, and not both 1" ;;
 esac
 case "$GLOWTHREAD_DEV_DB" in
-mariadb) export GLOWTHREAD_DEV_DB_IMAGE=${GLOWTHREAD_DEV_DB_IMAGE:-mariadb:10.11.18} ;;
+mariadb) export GLOWTHREAD_DEV_DB_IMAGE=${GLOWTHREAD_DEV_DB_IMAGE:-mariadb:10.11.20} ;;
 mysql) export GLOWTHREAD_DEV_DB_IMAGE=${GLOWTHREAD_DEV_DB_IMAGE:-mysql:8.0.46} ;;
 *) die "GLOWTHREAD_DEV_DB must be mariadb or mysql" ;;
 esac
