@@ -5,9 +5,9 @@
 # Chromium with fetch, checks a pinned SHA-256 and unpacks it with /usr/bin/ditto, and run.mjs
 # only launches that local binary. puppeteer-core also brings minimatch 3.1.5 through rimraf 3
 # and glob 7: outside BrowserFetcher, rimraf only removes the profile folder that puppeteer made
-# with mkdtemp, so no untrusted pattern reaches it. rimraf 3 calls glob 7 without an `ignore`
-# option, so glob's ignore-pattern bypass cannot apply. Test tooling, never shipped. Review when
-# the dates pass.
+# with mkdtemp, so no untrusted pattern reaches it. puppeteer-core calls rimraf without glob
+# options, so glob never gets the `ignore` option that its advisory is about. Test tooling, never
+# shipped. Review when the dates pass.
 
 [[IgnoredVulns]]
 id = "GHSA-7pqw-9j4j-h8q3"
@@ -27,4 +27,4 @@ reason = "minimatch 3.1.5 via puppeteer-core 8.0.0, rimraf 3 and glob 7. rimraf 
 [[IgnoredVulns]]
 id = "GHSA-c6wh-w8c3-cv3g"
 ignoreUntil = 2027-04-09
-reason = "glob 7.2.3 via puppeteer-core 8.0.0 and rimraf 3. The advisory is an absolute ignore pattern bypassed under a path with braces, and rimraf 3 passes glob no ignore option. No fix in glob 7. Dev-only test tooling."
+reason = "glob 7.2.3 via puppeteer-core 8.0.0 and rimraf 3. The advisory is an absolute ignore pattern bypassed under a path with braces, and puppeteer-core calls rimraf without glob options, so glob never gets one. No fix in glob 7. Dev-only test tooling."
