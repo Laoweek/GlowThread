@@ -75,7 +75,7 @@ services:
   # The canonical wiki URL ($wgServer) is this port. See varnish/default.vcl.
   varnish:
     # Pinned by digest. Dependabot (.github/dependabot.yml) proposes updates.
-    image: varnish:9.0.3@sha256:90c6c9c38cc9f4502cff80972e6fcd17029f7fbc594aa7e958ddfc8ecbdaa740
+    image: varnish:9.1.0@sha256:a1bcb3c09d4f7e8496ee42c342b8bbe8395c3631256c41e5856676a9e7f3bdff
     container_name: glowthread-varnish
     restart: unless-stopped
     ports:
@@ -96,7 +96,7 @@ services:
   # MariaDB 10.11 LTS by default. GLOWTHREAD_DEV_DB=mysql runs MySQL 8.0 instead, with its own
   # volumes (README.md, "MySQL"). Not published to the host: use `docker compose exec db ...`.
   db:
-    image: ${GLOWTHREAD_DEV_DB_IMAGE:-mariadb:10.11.18}
+    image: ${GLOWTHREAD_DEV_DB_IMAGE:-mariadb:10.11.20}
     container_name: glowthread-db
     restart: unless-stopped
     # Small buffers for a laptop. Both servers accept these options.

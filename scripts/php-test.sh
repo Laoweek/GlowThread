@@ -104,8 +104,8 @@ for version in "${VERSIONS[@]}"; do
 		branch="REL$(echo "$version" | cut -d. -f1)_$(echo "$version" | cut -d. -f2)"
 		# Composer is pinned and checked against the sha256 published on getcomposer.org/download
 		# (also when it comes from the cache volume). Change the version and the hash together.
-		composer_version=2.10.3
-		composer_sha256=7a2d379d5b8ffdaa028580ef26494c36d2feef4b178d3dd1473a4dbc5e17c8d6
+		composer_version=2.11.3
+		composer_sha256=04f8b003da4e3a2459056591fbfebd02b4dc3e5adeb158616b90cf55a65113ec
 		phar="/composer-cache/composer-$composer_version.phar"
 		if ! echo "$composer_sha256  $phar" | sha256sum -c --quiet - > /dev/null 2>&1; then
 			curl -fsSL --retry 4 --retry-all-errors "https://getcomposer.org/download/$composer_version/composer.phar" -o "$phar.$$"
