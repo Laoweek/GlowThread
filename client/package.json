@@ -3,7 +3,7 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "packageManager": "pnpm@11.9.0",
+  "packageManager": "pnpm@12.26.0",
   "scripts": {
     "build": "node scripts/build.mjs",
     "check": "node scripts/check-dist.mjs",

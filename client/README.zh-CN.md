@@ -8,7 +8,7 @@ Vue 3.5（打包在代码中，因为 MediaWiki 1.43 自带的是 Vue 3.4，而 
 
 ## 命令
 
-在 `client/` 中使用 Node 24 和 pnpm 11 运行（见 package.json 中的 `packageManager`）：
+在 `client/` 中使用 Node 24 和 pnpm 12 运行（见 package.json 中的 `packageManager`）：
 
 | 命令 | 作用 |
 |---|---|

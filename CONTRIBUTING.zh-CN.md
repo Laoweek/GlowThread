@@ -9,7 +9,7 @@
 你需要：
 
 - Docker，用于开发用维基和 PHP 检查。
-- Node.js 24 和 pnpm 11，用于浏览器端代码。使用 [fnm](https://github.com/Schniz/fnm)：`fnm install 24 && fnm use 24`。pnpm 的版本固定在 `client/package.json` 的 `packageManager` 字段中。`corepack enable` 会安装它。
+- Node.js 24 和 pnpm 12，用于浏览器端代码。使用 [fnm](https://github.com/Schniz/fnm)：`fnm install 24 && fnm use 24`。pnpm 的版本固定在 `client/package.json` 的 `packageManager` 字段中。任何版本的 pnpm 在首次使用时都会切换到该版本，所以执行 `npm install -g pnpm` 即可。
 
 然后按照 [dev/README.zh-CN.md](dev/README.zh-CN.md) 操作。它会启动一个装有 GlowThread、Echo、CheckUser 和 Varnish 的本地 MediaWiki，并填入虚构的页面、账号和评论，外加一个页面，上面是取自 CC0 许可的 Civil Comments 存档、经过审核的真实评论。
 
