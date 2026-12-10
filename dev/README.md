@@ -138,7 +138,7 @@ Seeding skips every page that already has comments, so your own test comments su
 - GlowThread: its defaults, plus comments on user pages (`$wgGlowThreadNamespaces` main and User). `$wgGlowThreadLegacyCompat` stays off (its default) except in the import test.
 - CDN: `$wgUseCdn`, PURGE to Varnish, `X-Forwarded-For` trusted from the Docker networks.
 
-Third-party code (`fetch.sh`, pinned to exact commits, gitignored): CheckUser and MobileFrontend from their REL1_43 branches on Wikimedia's Gerrit, Citizen 3.23.0, and FlowThread 1.3.3 from https://github.com/nbdd0121/MW-FlowThread (its newest release, the last one that runs on MediaWiki 1.43: later master commits use a class name that 1.43 does not have). CheckUser's one runtime dependency (firebase/php-jwt) is installed by a throwaway `composer:2.11.3` container. To update a pin, change the commit in `fetch.sh` and delete that folder.
+Third-party code (`fetch.sh`, pinned to exact commits, gitignored): CheckUser and MobileFrontend from their REL1_43 branches on Wikimedia's Gerrit, Citizen 3.25.1, and FlowThread 1.3.3 from https://github.com/nbdd0121/MW-FlowThread (its newest release, the last one that runs on MediaWiki 1.43: later master commits use a class name that 1.43 does not have). CheckUser's one runtime dependency (firebase/php-jwt) is installed by a throwaway `composer:2.11.3` container. To update a pin, change the commit in `fetch.sh` and delete that folder.
 
 Why these choices:
 
