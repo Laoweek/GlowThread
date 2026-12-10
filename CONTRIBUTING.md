@@ -9,7 +9,7 @@ Thank you for helping. This page explains how to set up a development wiki, wher
 You need:
 
 - Docker, for the development wiki and the PHP checks.
-- Node.js 24 and pnpm 12 for the browser code. With [fnm](https://github.com/Schniz/fnm): `fnm install 24 && fnm use 24`. pnpm's version is pinned in the `packageManager` field of `client/package.json`. Any pnpm switches to that version on first use, so `npm install -g pnpm` is enough.
+- Node.js 26 and pnpm 12 for the browser code. With [fnm](https://github.com/Schniz/fnm): `fnm install 26 && fnm use 26`. pnpm's version is pinned in the `packageManager` field of `client/package.json`. Any pnpm switches to that version on first use, so `npm install -g pnpm` is enough.
 
 Then follow [dev/README.md](dev/README.md). It starts a local MediaWiki with GlowThread, Echo, CheckUser and Varnish, and fills it with made-up pages, accounts and comments, plus one page of reviewed real comments from the CC0 Civil Comments archive.
 
