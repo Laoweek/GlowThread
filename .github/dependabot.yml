@@ -22,6 +22,10 @@ updates:
       # TypeScript 7 breaks the Vue SFC compiler (client/README.md).
       - dependency-name: typescript
         update-types: ['version-update:semver-major']
+      # Reka UI 2.12 loads Popover and Tooltip content with import(), which the build allows
+      # only in app.js (client/scripts/vite-plugin-mw-chunks.mjs). Stay on 2.11 until that changes.
+      - dependency-name: reka-ui
+        versions: ['>= 2.12.0']
   # composer.json: dev tools for local `composer test`, no composer.lock. CI does not use them:
   # scripts/php-test.sh runs phpcs from MediaWiki core's own dev dependencies.
   - package-ecosystem: composer
