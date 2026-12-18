@@ -283,4 +283,4 @@ FlowThread 对状态为 1 或 2 的页面仍显示已有评论，只是拒绝新
 
 - `tests/phpunit/unit/Import/` 中的单元测试用虚构的示例覆盖了 ID 和转换器，涵盖上面的每一种模式。
 - `tests/phpunit/integration/Import/` 中的集成测试在测试数据库中创建 FlowThread 的表，填入虚构的行，并覆盖上面的每条映射规则、每个选项、不做任何改变的第二次运行、不写入任何内容的 `--dry-run`、发现差异的 `--verify`、修复差异但保留 GlowThread 中所做决定的 `--update`、被撤回的点赞和举报不再回来、中途停止的运行可以继续、`--page`、已被占用的楼层、为放入文本列而缩短的文本、以线性内存规划的深层回复链，以及 FlowThread 的表保持不变。
-- 两者都通过 `scripts/php-test.sh` 在 MediaWiki 1.43 和 1.46 上运行（见[贡献指南](../../CONTRIBUTING.zh-CN.md)）。
+- 两者都通过 `scripts/php-test.sh` 在 MediaWiki 1.47 上运行（见[贡献指南](../../CONTRIBUTING.zh-CN.md)）。

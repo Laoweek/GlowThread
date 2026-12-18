@@ -61,7 +61,7 @@ FlowThread 的 `$wgFlowThreadConfig` 中有两项设置在 GlowThread 中有对�
 
 ### 检查环境要求
 
-- GlowThread 的[环境要求](../../README.zh-CN.md#环境要求)：MediaWiki 1.43 或更高版本，以及支持窗口函数的数据库（MariaDB 10.2 或更高、MySQL 8.0 或更高、SQLite 3.25 或更高，或 PostgreSQL）。
+- GlowThread 的[环境要求](../../README.zh-CN.md#环境要求)：MediaWiki 1.47 或更高版本，以及支持窗口函数的数据库（MariaDB 10.2 或更高、MySQL 8.0 或更高、SQLite 3.25 或更高，或 PostgreSQL）。
 - FlowThread 的三张表位于维基自己的数据库中，带有维基的表前缀。FlowThread 创建的表名为 `FlowThread`、`FlowThreadAttitude` 和 `FlowThreadControl`。在以小写存储表名的服务器上（`lower_case_table_names=1`），表名为 `flowthread`、`flowthreadattitude` 和 `flowthreadcontrol`。导入程序两种拼写都能找到。下面的 SQL 示例使用 FlowThread 的拼写：请使用你的服务器显示的拼写（`SHOW TABLES LIKE '%hread%';`）。
 
 ### 必须关闭临时账号
@@ -75,7 +75,7 @@ echo 'var_dump( MediaWiki\MediaWikiServices::getInstance()->getTempUserConfig()-
   | php maintenance/run.php eval
 ```
 
-预期结果：`bool(false)`。MediaWiki 1.43 默认关闭临时账号。导入完成后再开启没有问题。
+预期结果：`bool(false)`。MediaWiki 1.47 默认关闭临时账号。导入完成后再开启没有问题。
 
 ### 确定命名空间
 

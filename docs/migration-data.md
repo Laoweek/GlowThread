@@ -283,4 +283,4 @@ Text cut off at an emoji, and `????` from lost emoji, have no option: they are i
 
 - Unit tests in `tests/phpunit/unit/Import/` cover the ID and the converter with made-up examples of every pattern above.
 - Integration tests in `tests/phpunit/integration/Import/` create FlowThread's tables in the test database, fill them with made-up rows, and cover every mapping rule above, every option, a second run that changes nothing, `--dry-run` writing nothing, `--verify` finding differences, `--update` repairing them while keeping what was decided in GlowThread, likes and reports taken back staying gone, a stopped run continuing, `--page`, a floor already taken, text shortened to fit its column, a deep reply chain planned in linear memory, and FlowThread's tables staying untouched.
-- Both run on MediaWiki 1.43 and 1.46 through `scripts/php-test.sh` (see [CONTRIBUTING.md](../CONTRIBUTING.md)).
+- Both run on MediaWiki 1.47 through `scripts/php-test.sh` (see [CONTRIBUTING.md](../CONTRIBUTING.md)).

@@ -36,8 +36,8 @@
 ## PHP 检查
 
 ```sh
-scripts/php-test.sh            # MediaWiki 1.43 and 1.46
-scripts/php-test.sh 1.45       # another version, by image tag
+scripts/php-test.sh            # MediaWiki 1.47
+scripts/php-test.sh 1.47.0     # another version, by image tag
 ```
 
 该脚本为每个版本启动一个临时的 `mediawiki:<version>` 容器，并运行 `php -l`、`extension.json` 校验、PHPUnit（单元测试，以及在 SQLite 维基上的集成测试）和使用 MediaWiki 编码规范的 phpcs。它会打印摘要并删除容器。第一次运行时每个版本需要几分钟，主要用于安装 MediaWiki 的开发依赖。
@@ -109,7 +109,7 @@ pnpm build
 
 ## 拉取请求
 
-说明改了什么、为什么改，以及你是如何测试的：运行了哪些检查，对于界面修改，查看了哪些皮肤和屏幕尺寸。CI 会在每个拉取请求上运行 MediaWiki 1.43 和 1.46 上的 PHP 检查、客户端构建及其测试，以及 Varnish 策略测试。浏览器测试每晚运行，也可以按需运行。
+说明改了什么、为什么改，以及你是如何测试的：运行了哪些检查，对于界面修改，查看了哪些皮肤和屏幕尺寸。CI 会在每个拉取请求上运行 MediaWiki 1.47 上的 PHP 检查、客户端构建及其测试，以及 Varnish 策略测试。浏览器测试每晚运行，也可以按需运行。
 
 ## 许可证
 

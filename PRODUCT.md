@@ -10,7 +10,7 @@ web
 
 ## Stack
 
-MediaWiki extension for MediaWiki 1.43 LTS and later, on any database MediaWiki supports. Echo, CheckUser, SpamBlacklist and a CDN (such as Varnish) are optional: GlowThread uses each one when it is there. The UI is a Vue 3.5 app with shadcn-vue components (Reka UI) and scoped Tailwind CSS, built with Vite and bundled with its own Vue runtime, because MediaWiki 1.43 ships Vue 3.4 and current Reka UI needs 3.5. A small always-loaded script loads the app only when the comment section nears the viewport.
+MediaWiki extension for MediaWiki 1.47 LTS and later, on any database MediaWiki supports. Echo, CheckUser, SpamBlacklist and a CDN (such as Varnish) are optional: GlowThread uses each one when it is there. The UI is a Vue 3.5 app with shadcn-vue components (Reka UI) and scoped Tailwind CSS, built with Vite. It runs on the Vue that MediaWiki ships (the `vue` module, Vue 3.5 in MediaWiki 1.47) instead of bundling its own. A small always-loaded script loads the app only when the comment section nears the viewport.
 
 ## Users
 

@@ -621,7 +621,7 @@ Action API 错误的格式为 `{ "errors": [ { "code": "...", "text": "..." } ] 
 
 GlowThread 运行以下钩子（接口位于 `includes/Hook/`，运行器为 `MediaWiki\Extension\GlowThread\HookRunner`）。它们都在**响应发送之后**运行：作为写入操作排队的 POSTSEND 延迟更新，写入事务回滚时取消。它们仍在执行操作的用户的请求中运行，所以 `RequestContext::getMain()->getRequest()` 带有该用户的 IP 和用户代理（即 CheckUser 记录的内容），但用户不必等待它们。所有钩子都不能中止操作。像平常一样在你的 `extension.json` 的 `Hooks` 中注册处理程序。
 
-`PostRecord` 即 `MediaWiki\Extension\GlowThread\Model\PostRecord`。它的只读 getter：`getId()`、`getPageId()`、`getActorId()`、`getParentId()`、`getReplyToId()`、`getThreadId()`、`getRootId()`、`getDepth()`、`getSeq()`、`getText()`、`getCreated()`（TS_MW）、`getStatus()`、`isVisible()`、`isHeld()`、`getHoldReasons()`、`getLikeCount()`、`getReplyCount()`、`getOpenReportCount()`、`isPinned()`、`getLegacyId()`、`getHoldMatches()`（使它转入待审核的敏感词规则）。ID 是整数，所以在 MediaWiki 1.46 上放进 Echo 的 JSON `extra` 是安全的。不要把对象放进 `extra`。
+`PostRecord` 即 `MediaWiki\Extension\GlowThread\Model\PostRecord`。它的只读 getter：`getId()`、`getPageId()`、`getActorId()`、`getParentId()`、`getReplyToId()`、`getThreadId()`、`getRootId()`、`getDepth()`、`getSeq()`、`getText()`、`getCreated()`（TS_MW）、`getStatus()`、`isVisible()`、`isHeld()`、`getHoldReasons()`、`getLikeCount()`、`getReplyCount()`、`getOpenReportCount()`、`isPinned()`、`getLegacyId()`、`getHoldMatches()`（使它转入待审核的敏感词规则）。ID 是整数，所以在 MediaWiki 1.47 上放进 Echo 的 JSON `extra` 是安全的。不要把对象放进 `extra`。
 
 ```php
 // A new comment or reply was saved, visible or held.
@@ -664,7 +664,6 @@ public function onGlowThreadReportFiled(
 - 不要就作者自己的评论通知 `$author`，当 `$replyToAuthor` 等于 `$author` 时跳过它。
 - 给作者的管理结果通知：带 `delete`、`restore`、`erase` 的 `GlowThreadPostModerated`。`restore` 可能让评论保持待审核（它是在待审核时被删除的），所以在把它当作已发布之前，先检查 `$post->isVisible()`。`approve` 也会在 `GlowThreadPostApproved` 之后运行 `GlowThreadPostModerated`。`selfdelete` 是作者自己的操作。
 - 被抹除的评论：永远不要显示其文本，它是空的。隐私：`erase` 之后，`GlowThreadPostModerated` 的 `$author` 是被抹除评论的作者，GlowThread 对所有没有 `glowthread-erase` 的人隐藏此人。`GlowThreadReportFiled` 的 `$reporter` 只向管理员显示。不要公开二者，并删除你复制的被抹除评论的文本和作者。
-- 在 MediaWiki 1.43 上，Echo 需要一个 `Title`：`TitleFactory::newFromPageIdentity( $page )`。
 
 关于 CheckUser：发表评论不是日志操作。GlowThread 自己的处理程序（`includes/CheckUser/CheckUserHooks.php`）把每条新评论和每次举报记录为 CheckUser 私有事件，见 [CheckUser 记录](#checkuser-记录)。管理操作发布到最近更改，所以 CheckUser 会自行记录它们。`publicLog` 设置关闭期间，它们不会在最近更改中生成行，GlowThread 会直接把它们传给 `CheckUserInsert` 服务。
 
@@ -745,7 +744,7 @@ FlowThread 把记录写入日志类型 `comments`。GlowThread 从不写入该�
 
 ## 通知（Echo）
 
-只在加载了 Echo 时发送（`includes/Echo/`）。通知类型通过 `BeforeCreateEchoEvent` 钩子注册，Echo 在 MediaWiki 1.43 和 1.46 上都会运行这个钩子。四种类型都属于 `glowthread` 类别（Special:Preferences 中的“评论”）：默认开启网页通知、关闭电子邮件通知，用户可以自行切换两者。Echo 的 `message` 分区显示为“通知”，`alert` 分区显示为“提醒”。
+只在加载了 Echo 时发送（`includes/Echo/`）。通知类型通过 `BeforeCreateEchoEvent` 钩子注册，MediaWiki 1.47 上的 Echo 会运行这个钩子。四种类型都属于 `glowthread` 类别（Special:Preferences 中的“评论”）：默认开启网页通知、关闭电子邮件通知，用户可以自行切换两者。Echo 的 `message` 分区显示为“通知”，`alert` 分区显示为“提醒”。
 
 | 类型 | 接收者 | 发送时机 | 分区、图标 |
 |---|---|---|---|
@@ -769,7 +768,7 @@ FlowThread 把记录写入日志类型 `comments`。GlowThread 从不写入该�
 
 一位用户对每条评论最多收到一条通知，取回复、提及、用户页中第一个适用的：既被回复又被提及的用户只收到回复通知，在自己用户页上被回复或提及的用户页所有者也只收到那一条。Echo 自身的过滤仍然适用（屏蔽、通知偏好设置）。同一页面上的多条未读回复会合并为一条通知（“您在…上的评论有3条新回复”），同一页面上的多条未读提及也是如此（“…上的评论中有3条新提及提到了您”）。
 
-事件 `extra`（只包含整数、字符串和整数列表，因为 MediaWiki 1.46 上的 Echo 以 JSON 格式存储它）：
+事件 `extra`（只包含整数、字符串和整数列表，因为 MediaWiki 1.47 上的 Echo 以 JSON 格式存储它）：
 
 | 键 | 出现在 | 值 |
 |---|---|---|
@@ -801,7 +800,7 @@ FlowThread 把记录写入日志类型 `comments`。GlowThread 从不写入该�
 | `flowthread_recover` | `alert`、`reviewed` | “您在…上的评论被恢复了” |
 | `flowthread_spam` | `alert`、`revert` | “您在…上的评论被自动标记为垃圾评论” |
 
-FlowThread 以 11 个原始字节的形式把评论 ID 存在 `extra['postid']` 中（PHP `serialize`，所以 1.46 上的 Echo 仍能读取这些行）。也接受 22 位十六进制值，不区分大小写。展示模型按 `gtp_legacy_id` 查找导入的评论，然后像新类型一样渲染（评论可见时显示摘录和 `Special:GlowThreadLink/<id>` 链接）。如果没有导入的评论具有该 ID，则显示中性文本并链接到页面。页面已被删除的通知不会渲染（Echo 随后会隐藏它，与以前一样）。
+FlowThread 以 11 个原始字节的形式把评论 ID 存在 `extra['postid']` 中（PHP `serialize`，所以 1.47 上的 Echo 仍能读取这些行）。也接受 22 位十六进制值，不区分大小写。展示模型按 `gtp_legacy_id` 查找导入的评论，然后像新类型一样渲染（评论可见时显示摘录和 `Special:GlowThreadLink/<id>` 链接）。如果没有导入的评论具有该 ID，则显示中性文本并链接到页面。页面已被删除的通知不会渲染（Echo 随后会隐藏它，与以前一样）。
 
 ## CheckUser 记录
 

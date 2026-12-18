@@ -61,7 +61,7 @@ FlowThread's `$wgFlowThreadConfig` has two settings with a GlowThread counterpar
 
 ### Check the requirements
 
-- GlowThread's [requirements](../README.md#requirements): MediaWiki 1.43 or later, and a database with window functions (MariaDB 10.2 or later, MySQL 8.0 or later, SQLite 3.25 or later, or PostgreSQL).
+- GlowThread's [requirements](../README.md#requirements): MediaWiki 1.47 or later, and a database with window functions (MariaDB 10.2 or later, MySQL 8.0 or later, SQLite 3.25 or later, or PostgreSQL).
 - FlowThread's three tables are in the wiki's own database, with the wiki's table prefix. FlowThread creates them as `FlowThread`, `FlowThreadAttitude` and `FlowThreadControl`. On servers that store table names in lower case (`lower_case_table_names=1`), they are `flowthread`, `flowthreadattitude` and `flowthreadcontrol`. The importer finds either spelling. The SQL examples below use FlowThread's spelling: use the one your server shows (`SHOW TABLES LIKE '%hread%';`).
 
 ### Temporary accounts must be off
@@ -75,7 +75,7 @@ echo 'var_dump( MediaWiki\MediaWikiServices::getInstance()->getTempUserConfig()-
   | php maintenance/run.php eval
 ```
 
-Expected: `bool(false)`. Temporary accounts are off by default in MediaWiki 1.43. Turning them on after the import is fine.
+Expected: `bool(false)`. Temporary accounts are off by default in MediaWiki 1.47. Turning them on after the import is fine.
 
 ### Decide the namespaces
 

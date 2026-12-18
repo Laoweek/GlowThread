@@ -6,7 +6,7 @@ GlowThread 是一个 MediaWiki 扩展，在文章下方添加评论区。读者�
 
 ![Vector 2022 皮肤中一篇菜谱下方的评论区：写评论的输入框、“热门”和“最新”排序、一条置顶通知，以及热门评论和它们的点赞数](docs/zh-CN/images/comments.png)
 
-MediaWiki 1.43 或更高版本 · MIT 许可证 · 英文、简体中文和繁体中文
+MediaWiki 1.47 或更高版本 · MIT 许可证 · 英文、简体中文和繁体中文
 
 [它的用途](#它的用途) · [功能](#功能) · [安装](#安装) · [修改功能和外观](#修改功能和外观) · [开发](#开发) · [文档](#文档)
 
@@ -54,7 +54,7 @@ Special:评论管理 列出整个维基中被举报、待审核和已删除的�
 
 ### 性能
 
-一个很小的加载器为评论区预留位置，评论应用（gzip 后约 64 kB）在读者滚动到附近时才加载。⋯ 菜单（约 22 kB）以及已登录读者使用的评论输入框和管理工具（约 20 kB）在需要时作为单独的模块加载。Varnish 等 CDN 可以为未登录读者缓存第一页评论，内容变化时 MediaWiki 会清除这份缓存。无论有没有 CDN，MediaWiki 的对象缓存都会保存这份第一页和每个页面评论的摘要，每次变化时清除，所以大多数列表请求不需要执行评论查询（[详情](docs/zh-CN/caching.md#维基的对象缓存)）。没有 JavaScript 时，页面会在评论的位置显示一条简短提示。
+一个很小的加载器为评论区预留位置，评论应用（gzip 后约 39 kB，页面尚未加载 MediaWiki 自带的 `vue` 模块时还要加上它）在读者滚动到附近时才加载。⋯ 菜单（约 22 kB）以及已登录读者使用的评论输入框和管理工具（约 21 kB）在需要时作为单独的模块加载。Varnish 等 CDN 可以为未登录读者缓存第一页评论，内容变化时 MediaWiki 会清除这份缓存。无论有没有 CDN，MediaWiki 的对象缓存都会保存这份第一页和每个页面评论的摘要，每次变化时清除，所以大多数列表请求不需要执行评论查询（[详情](docs/zh-CN/caching.md#维基的对象缓存)）。没有 JavaScript 时，页面会在评论的位置显示一条简短提示。
 
 ### 主题
 
@@ -72,8 +72,8 @@ GlowThread 可以替代 FlowThread 1.3.x。导入工具会复制评论、点赞�
 
 ## 环境要求
 
-- MediaWiki 1.43 或更高版本。测试在 1.43 和 1.46 上运行。
-- PHP 8.1 或更高版本，这是 MediaWiki 1.43 的要求。
+- MediaWiki 1.47 或更高版本。测试在 1.47 上运行。
+- PHP 8.3 或更高版本，这是 MediaWiki 1.47 的要求。
 - 支持窗口函数的数据库：MariaDB 10.2 或更高版本、MySQL 8.0 或更高版本，或者 SQLite 3.25 或更高版本。开发用维基运行在 MariaDB 10.11 或 MySQL 8.0 上，PHP 测试在 SQLite 上运行。PostgreSQL 支持这些 SQL，但没有经过测试。
 - 可选：[Echo](https://www.mediawiki.org/wiki/Extension:Echo) 用于通知，[CheckUser](https://www.mediawiki.org/wiki/Extension:CheckUser) 用于记录谁从哪里发表了评论，[SpamBlacklist](https://www.mediawiki.org/wiki/Extension:SpamBlacklist) 用于检查评论中的链接。没有它们 GlowThread 也能工作，只是缺少相应的功能。
 
@@ -148,6 +148,8 @@ GlowThread 可以替代 FlowThread 1.3.x。它的导入工具会复制评论、�
 ### 升级
 
 替换 `extensions/GlowThread` 中的文件，然后立即运行 `php maintenance/run.php update`。新版本可能会读取由 update 添加的列，在 update 运行之前评论列表会出错。浏览器会通过 ResourceLoader 自动获取新的代码包。
+
+GlowThread 需要 MediaWiki 1.47 或更高版本。使用 MediaWiki 1.43 到 1.46 的维基需要先升级 MediaWiki，或者继续使用现有的 GlowThread 版本。评论区和管理中心使用 MediaWiki 自带的 Vue（`vue` 模块），不再自带一份，这对读者没有任何影响。
 
 ## 入门
 
@@ -243,7 +245,7 @@ cd dev
 
 | 你修改的内容 | 然后 |
 | --- | --- |
-| `includes/` 中的 PHP | 刷新页面。运行 `scripts/php-test.sh`，在 MediaWiki 1.43 和 1.46 上运行 PHPUnit 和 phpcs |
+| `includes/` 中的 PHP | 刷新页面。运行 `scripts/php-test.sh`，在 MediaWiki 1.47 上运行 PHPUnit 和 phpcs |
 | `client/` 中的浏览器应用 | 在 `client/` 中运行 `pnpm install`，然后运行 `pnpm build` 并刷新页面。运行 `pnpm typecheck` 和 `pnpm test`。把 `resources/dist/` 和源代码一起提交 |
 | `i18n/` 中的消息 | 把键添加到 `en.json`，并在 `qqq.json` 中说明它。对于 `i18n/ui/`，还要添加到 `zh-hans.json` 和 `zh-hant.json` |
 | 截图中能看到的任何内容 | 运行 `./setup.sh --reset` 之后，在 `tests/e2e/` 中运行 `pnpm docs-shots`，安装步骤与下面的浏览器测试相同。它会更新 `docs/images/` 和 `docs/zh-CN/images/` |
@@ -276,7 +278,7 @@ cd dev
 ## 局限
 
 - **数据库。** 开发用维基运行在 MariaDB 10.11 或 MySQL 8.0 上，PHP 测试在 SQLite 上运行。PostgreSQL 表结构是生成的，但没有经过测试。
-- **MediaWiki 版本。** 测试覆盖 1.43 和 1.46。1.44 和 1.45 没有经过测试。
+- **MediaWiki 版本。** 测试只覆盖 1.47。不支持更早的版本。
 - **没有 Echo 或 CheckUser 时。** 代码会分别检查它们是否存在，但 PHP 测试默认同时加载两者。SpamBlacklist 测试只在加载了 SpamBlacklist 时运行。
 - **未实现：** 编辑评论、匿名发表、实时更新、富文本或 wikitext 编辑器、图片、可见层级超过两层的回复。
 - **队列搜索**只查找评论内的文字，不搜索作者、页面标题或举报说明。它是不使用索引的普通子串匹配，所以每次搜索都会读取当前队列分类中的所有评论。在 MySQL 上忽略大小写，在 SQLite 上只对 ASCII 字母忽略大小写，在 PostgreSQL 上由服务器的区域设置决定。
@@ -285,7 +287,7 @@ cd dev
 - **新评论不会出现在最近更改中。** 管理操作在 `publicLog` 设置开启时会出现。设置关闭期间执行的操作只显示在 Special:Log 和 Special:评论管理 中，只有管理员和版主能看到，也不会发送监视列表邮件或通知。
 - **缓存的列表会滞后。** 在 CDN 后面，未登录读者看到的点赞数最多可能滞后 `$wgGlowThreadCdnMaxAge` 秒（默认 300）。与列表获取发生竞态的清除请求可能让旧列表保留同样长的时间。用户改名后，缓存的列表在同样长的时间内显示旧名称。
 - **临时账号**在 FlowThread 导入完成之前必须保持关闭。导入完成后再开启没有问题。
-- **大小。** 评论应用连同 CSS 在 gzip 后约 64 kB。读者指向、聚焦或点按 ⋯ 按钮，或者触摸评论区时，会加载 ⋯ 菜单（约 22 kB）。已登录读者还会加载评论输入框、举报表单和管理工具（约 20 kB）。应用只在评论区接近屏幕时加载，但网速慢的读者这时需要等它全部加载完，而且他们第一次打开 ⋯ 菜单时可能要稍等片刻。
+- **大小。** 评论应用连同 CSS 在 gzip 后约 39 kB，页面尚未加载 MediaWiki 的 `vue` 模块时还要加上它（约 57 kB）。读者指向、聚焦或点按 ⋯ 按钮，或者触摸评论区时，会加载 ⋯ 菜单（约 22 kB）。已登录读者还会加载评论输入框、举报表单和管理工具（约 21 kB）。应用只在评论区接近屏幕时加载，但网速慢的读者这时需要等它全部加载完，而且他们第一次打开 ⋯ 菜单时可能要稍等片刻。
 
 ## 文档
 
@@ -307,4 +309,4 @@ cd dev
 
 GlowThread 以 [MIT 许可证](LICENSE)发布。
 
-`resources/dist/` 中构建好的代码包包含采用 MIT、ISC 和 Apache-2.0 许可证的第三方代码（Vue、Reka UI 及其使用的库、Lucide 图标、class-variance-authority、clsx，以及由 Tailwind CSS 生成的 CSS）。每个代码包的依赖包、版本和许可证文本列在它旁边的 `resources/dist/*.licenses.txt` 中。
+`resources/dist/` 中构建好的代码包包含采用 MIT、ISC 和 Apache-2.0 许可证的第三方代码（Reka UI 及其使用的库、Lucide 图标、class-variance-authority、clsx，以及由 Tailwind CSS 生成的 CSS）。每个代码包的依赖包、版本和许可证文本列在它旁边的 `resources/dist/*.licenses.txt` 中。

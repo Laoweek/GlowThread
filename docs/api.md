@@ -621,7 +621,7 @@ Action API errors come as `{ "errors": [ { "code": "...", "text": "..." } ] }` (
 
 GlowThread runs these hooks (interfaces in `includes/Hook/`, runner `MediaWiki\Extension\GlowThread\HookRunner`). All run **after the response is sent**: a POSTSEND deferred update queued by the write, cancelled if the write transaction rolls back. They still run in the request of the user who acted, so `RequestContext::getMain()->getRequest()` has their IP and user agent (what CheckUser records), but the user does not wait for them. None can abort. Register handlers in your `extension.json` `Hooks` as usual.
 
-`PostRecord` is `MediaWiki\Extension\GlowThread\Model\PostRecord`. Its read-only getters: `getId()`, `getPageId()`, `getActorId()`, `getParentId()`, `getReplyToId()`, `getThreadId()`, `getRootId()`, `getDepth()`, `getSeq()`, `getText()`, `getCreated()` (TS_MW), `getStatus()`, `isVisible()`, `isHeld()`, `getHoldReasons()`, `getLikeCount()`, `getReplyCount()`, `getOpenReportCount()`, `isPinned()`, `getLegacyId()`, `getHoldMatches()` (the filter rules that held it). IDs are ints, so they are safe in Echo's JSON `extra` on MediaWiki 1.46. Do not put objects in `extra`.
+`PostRecord` is `MediaWiki\Extension\GlowThread\Model\PostRecord`. Its read-only getters: `getId()`, `getPageId()`, `getActorId()`, `getParentId()`, `getReplyToId()`, `getThreadId()`, `getRootId()`, `getDepth()`, `getSeq()`, `getText()`, `getCreated()` (TS_MW), `getStatus()`, `isVisible()`, `isHeld()`, `getHoldReasons()`, `getLikeCount()`, `getReplyCount()`, `getOpenReportCount()`, `isPinned()`, `getLegacyId()`, `getHoldMatches()` (the filter rules that held it). IDs are ints, so they are safe in Echo's JSON `extra` on MediaWiki 1.47. Do not put objects in `extra`.
 
 ```php
 // A new comment or reply was saved, visible or held.
@@ -664,7 +664,6 @@ Rules for notification handlers:
 - Do not notify `$author` about their own comment, and skip `$replyToAuthor` when it equals `$author`.
 - Moderation outcomes for the author: `GlowThreadPostModerated` with `delete`, `restore`, `erase`. A `restore` can leave the comment held (it was deleted while held), so check `$post->isVisible()` before treating it as published. `approve` also runs `GlowThreadPostModerated` after `GlowThreadPostApproved`. `selfdelete` is the author's own action.
 - Erased comments: never show their text, it is blank. Privacy: after `erase`, the `$author` of `GlowThreadPostModerated` is the erased comment's author, whom GlowThread hides from everyone without `glowthread-erase`. The `$reporter` of `GlowThreadReportFiled` is shown only to moderators. Publish neither, and remove what you copied of an erased comment's text and author.
-- Echo needs a `Title` on MediaWiki 1.43: `TitleFactory::newFromPageIdentity( $page )`.
 
 For CheckUser: a comment post is not a log action. GlowThread's own handler (`includes/CheckUser/CheckUserHooks.php`) records each new comment and each report as a CheckUser private event, see [CheckUser records](#checkuser-records). Moderation actions are published to RecentChanges, so CheckUser records them on its own. While the `publicLog` setting is off they get no RecentChanges row, and GlowThread passes them to the `CheckUserInsert` service directly.
 
@@ -745,7 +744,7 @@ Each redirects to the page with the fragment `#gt-<id>`. The comment section giv
 
 ## Notifications (Echo)
 
-Sent only when Echo is loaded (`includes/Echo/`). Types are registered with the `BeforeCreateEchoEvent` hook, which Echo runs on MediaWiki 1.43 and 1.46 alike. All four are in the category `glowthread` ("Comments" in Special:Preferences): web on and email off by default, both user-toggleable. Echo's section `message` is shown as Notices, `alert` as Alerts.
+Sent only when Echo is loaded (`includes/Echo/`). Types are registered with the `BeforeCreateEchoEvent` hook, which Echo on MediaWiki 1.47 runs. All four are in the category `glowthread` ("Comments" in Special:Preferences): web on and email off by default, both user-toggleable. Echo's section `message` is shown as Notices, `alert` as Alerts.
 
 | Type | Recipient | Sent when | Section, icon |
 |---|---|---|---|
@@ -769,7 +768,7 @@ Nobody gets one:
 
 A user gets at most one notification per comment, the first that applies of reply, mention and user page: a user both answered and mentioned gets only the reply, and a user page owner answered or mentioned on their user page gets only that. Echo's own filters still apply (mutes, notification preferences). Several unread replies on one page are bundled into one notification ("3 new replies to your comments on …"), and so are several unread mentions on one page ("3 new mentions of you in comments on …").
 
-Event `extra` (ints, strings and lists of ints only, because Echo on MediaWiki 1.46 stores it as JSON):
+Event `extra` (ints, strings and lists of ints only, because Echo on MediaWiki 1.47 stores it as JSON):
 
 | Key | In | Value |
 |---|---|---|
@@ -801,7 +800,7 @@ On wikis that used FlowThread, `$wgGlowThreadLegacyCompat` keeps FlowThread's st
 | `flowthread_recover` | `alert`, `reviewed` | "Your comment on … was restored" |
 | `flowthread_spam` | `alert`, `revert` | "Your comment on … was marked as spam automatically" |
 
-FlowThread stored the comment ID in `extra['postid']` as 11 raw bytes (PHP `serialize`, so Echo on 1.46 still reads those rows). A 22-digit hex value is accepted too, in any case. The model finds the imported comment by `gtp_legacy_id` and then renders like the new types (excerpt and `Special:GlowThreadLink/<id>` link while visible). When no imported comment has that ID, it shows the neutral text and links to the page. A notification whose page was deleted does not render (Echo then hides it, as before).
+FlowThread stored the comment ID in `extra['postid']` as 11 raw bytes (PHP `serialize`, so Echo on 1.47 still reads those rows). A 22-digit hex value is accepted too, in any case. The model finds the imported comment by `gtp_legacy_id` and then renders like the new types (excerpt and `Special:GlowThreadLink/<id>` link while visible). When no imported comment has that ID, it shows the neutral text and links to the page. A notification whose page was deleted does not render (Echo then hides it, as before).
 
 ## CheckUser records
 

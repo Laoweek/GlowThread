@@ -6,7 +6,7 @@ GlowThread is a MediaWiki extension that adds a comment section under articles. 
 
 ![The comment section under a recipe in the Vector 2022 skin: the box to write a comment, Top and Newest order, a pinned notice and the top comments with their likes](docs/images/comments.png)
 
-MediaWiki 1.43 or later · MIT License · English, Simplified Chinese and Traditional Chinese
+MediaWiki 1.47 or later · MIT License · English, Simplified Chinese and Traditional Chinese
 
 [What it is for](#what-it-is-for) · [Features](#features) · [Install](#install) · [Change how it works and looks](#change-how-it-works-and-looks) · [Develop](#develop) · [Documentation](#documentation)
 
@@ -54,7 +54,7 @@ New comments go through two kinds of checks:
 
 ### Performance
 
-A small loader reserves space for the section, and the comment app (about 64 kB gzip) loads when the reader scrolls near it. The ⋯ menu (about 22 kB) and, for logged-in readers, the composer and moderation tools (about 20 kB) come as separate modules when needed. A CDN such as Varnish can cache the first page of comments for logged-out readers, and MediaWiki purges it when it changes. With or without a CDN, MediaWiki's object cache keeps that first page and a summary of each page's comments, cleared on every change, so most list requests run none of the comment queries ([details](docs/caching.md#the-wikis-object-cache)). Without JavaScript, a short notice shows in place of the comments.
+A small loader reserves space for the section, and the comment app (about 39 kB gzip, plus MediaWiki's own `vue` module when the page has not loaded it yet) loads when the reader scrolls near it. The ⋯ menu (about 22 kB) and, for logged-in readers, the composer and moderation tools (about 21 kB) come as separate modules when needed. A CDN such as Varnish can cache the first page of comments for logged-out readers, and MediaWiki purges it when it changes. With or without a CDN, MediaWiki's object cache keeps that first page and a summary of each page's comments, cleared on every change, so most list requests run none of the comment queries ([details](docs/caching.md#the-wikis-object-cache)). Without JavaScript, a short notice shows in place of the comments.
 
 ### Theming
 
@@ -72,8 +72,8 @@ GlowThread can replace FlowThread 1.3.x. An importer copies comments, likes, rep
 
 ## Requirements
 
-- MediaWiki 1.43 or later. The tests run on 1.43 and 1.46.
-- PHP 8.1 or later, as MediaWiki 1.43 needs.
+- MediaWiki 1.47 or later. The tests run on 1.47.
+- PHP 8.3 or later, as MediaWiki 1.47 needs.
 - A database with window functions: MariaDB 10.2 or later, MySQL 8.0 or later, or SQLite 3.25 or later. The development wiki runs on MariaDB 10.11 or MySQL 8.0, and the PHP tests on SQLite. PostgreSQL supports the SQL but is not tested.
 - Optional: [Echo](https://www.mediawiki.org/wiki/Extension:Echo) for notifications, [CheckUser](https://www.mediawiki.org/wiki/Extension:CheckUser) for records of who posted from where, and [SpamBlacklist](https://www.mediawiki.org/wiki/Extension:SpamBlacklist) to check links in comments. GlowThread works without them, minus those features.
 
@@ -148,6 +148,8 @@ GlowThread can replace FlowThread 1.3.x. Its importer copies comments, likes, re
 ### Upgrading
 
 Replace the files in `extensions/GlowThread`, then run `php maintenance/run.php update` at once. A new version can read columns that the update adds, and comment lists fail until it has run. Browsers get the new bundles through ResourceLoader on their own.
+
+GlowThread needs MediaWiki 1.47 or later. A wiki on MediaWiki 1.43 to 1.46 upgrades MediaWiki first, or keeps the GlowThread version it has. The comment section and the moderation hub use MediaWiki's own Vue (the `vue` module) instead of shipping their own, which changes nothing for readers.
 
 ## First steps
 
@@ -243,7 +245,7 @@ Log in as Admin, Moderator, Alice or another dev account. The passwords are in `
 
 | You change | Then |
 | --- | --- |
-| PHP in `includes/` | Reload the page. Run `scripts/php-test.sh` for PHPUnit and phpcs on MediaWiki 1.43 and 1.46 |
+| PHP in `includes/` | Reload the page. Run `scripts/php-test.sh` for PHPUnit and phpcs on MediaWiki 1.47 |
 | The browser apps in `client/` | In `client/`: `pnpm install`, then `pnpm build` and reload the page. Run `pnpm typecheck` and `pnpm test`. Commit `resources/dist/` with the source |
 | Messages in `i18n/` | Add the key to `en.json` and explain it in `qqq.json`. For `i18n/ui/`, also add it to `zh-hans.json` and `zh-hant.json` |
 | Anything the screenshots show | After `./setup.sh --reset`, run `pnpm docs-shots` in `tests/e2e/`, set up as for the browser tests below. It updates `docs/images/` and `docs/zh-CN/images/` |
@@ -276,7 +278,7 @@ Without JavaScript the page shows a short notice in place of the comments. If th
 ## Limitations
 
 - **Databases.** The development wiki runs on MariaDB 10.11 or MySQL 8.0, and the PHP tests on SQLite. The PostgreSQL schema is generated but not tested.
-- **MediaWiki versions.** The tests cover 1.43 and 1.46. 1.44 and 1.45 are not tested.
+- **MediaWiki versions.** The tests cover 1.47 only. Earlier versions are not supported.
 - **Without Echo or CheckUser.** The code checks for each one, but the PHP tests load both by default. The SpamBlacklist test runs only when SpamBlacklist is loaded.
 - **Not built:** editing a comment, anonymous posting, real-time updates, a rich-text or wikitext editor, images, replies deeper than two visible levels.
 - **Queue search** finds text inside comments only, not authors, page titles or report notes. It is a plain substring match without an index, so each search reads every comment in the tab. Case is ignored on MySQL, for ASCII letters only on SQLite, and as the server's locale decides on PostgreSQL.
@@ -285,7 +287,7 @@ Without JavaScript the page shows a short notice in place of the comments. If th
 - **New comments are not in RecentChanges.** Moderation actions are, while the `publicLog` setting is on. Actions taken while it is off show only in Special:Log and Special:GlowThread, to moderators and administrators, and send no watchlist emails or notifications.
 - **Cached lists lag.** Behind a CDN, logged-out readers may see like counts up to `$wgGlowThreadCdnMaxAge` seconds old (300 by default). A purge that races a list being fetched can leave an old list for the same time. After a user is renamed, cached lists show the old name for the same time.
 - **Temporary accounts** must stay off until a FlowThread import is done. Turning them on afterwards is fine.
-- **Size.** The comment app is about 64 kB gzip with its CSS. The ⋯ menu (about 22 kB) loads when a reader points at, focuses or taps a ⋯ button or touches the section, and the composer, report form and moderation tools (about 20 kB) load for logged-in readers. The app loads only when the section nears the screen, but a reader on a slow connection then waits for all of it, and the first ⋯ menu they open can take a moment.
+- **Size.** The comment app is about 39 kB gzip with its CSS, plus MediaWiki's `vue` module (about 57 kB) when the page has not loaded it yet. The ⋯ menu (about 22 kB) loads when a reader points at, focuses or taps a ⋯ button or touches the section, and the composer, report form and moderation tools (about 21 kB) load for logged-in readers. The app loads only when the section nears the screen, but a reader on a slow connection then waits for all of it, and the first ⋯ menu they open can take a moment.
 
 ## Documentation
 
@@ -307,4 +309,4 @@ Without JavaScript the page shows a short notice in place of the comments. If th
 
 GlowThread is released under the [MIT License](LICENSE).
 
-The built bundles in `resources/dist/` include third-party code under the MIT, ISC and Apache-2.0 licenses (Vue, Reka UI and the libraries it uses, Lucide icons, class-variance-authority, clsx, and CSS generated by Tailwind CSS). Each bundle's packages, versions and license texts are listed next to it in `resources/dist/*.licenses.txt`.
+The built bundles in `resources/dist/` include third-party code under the MIT, ISC and Apache-2.0 licenses (Reka UI and the libraries it uses, Lucide icons, class-variance-authority, clsx, and CSS generated by Tailwind CSS). Each bundle's packages, versions and license texts are listed next to it in `resources/dist/*.licenses.txt`.

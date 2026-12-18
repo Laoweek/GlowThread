@@ -36,8 +36,8 @@ Then follow [dev/README.md](dev/README.md). It starts a local MediaWiki with Glo
 ## PHP checks
 
 ```sh
-scripts/php-test.sh            # MediaWiki 1.43 and 1.46
-scripts/php-test.sh 1.45       # another version, by image tag
+scripts/php-test.sh            # MediaWiki 1.47
+scripts/php-test.sh 1.47.0     # another version, by image tag
 ```
 
 The script starts a throwaway `mediawiki:<version>` container per version and runs `php -l`, the `extension.json` validation, PHPUnit (unit tests, and integration tests on a SQLite wiki) and phpcs with the MediaWiki coding standard. It prints a summary and removes the containers. The first run takes a few minutes per version, mostly to install MediaWiki's development dependencies.
@@ -109,7 +109,7 @@ The header of `tests/e2e/playwright.config.ts` lists the projects and the enviro
 
 ## Pull requests
 
-Describe what changed and why, and how you tested it: which checks you ran, and for interface changes, which skins and screen sizes you looked at. CI runs the PHP checks on MediaWiki 1.43 and 1.46, the client build and its tests, and the Varnish policy test on every pull request. The browser tests run nightly and on demand.
+Describe what changed and why, and how you tested it: which checks you ran, and for interface changes, which skins and screen sizes you looked at. CI runs the PHP checks on MediaWiki 1.47, the client build and its tests, and the Varnish policy test on every pull request. The browser tests run nightly and on demand.
 
 ## License
 

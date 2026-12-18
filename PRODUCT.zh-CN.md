@@ -10,7 +10,7 @@ web
 
 ## 技术栈
 
-适用于 MediaWiki 1.43 LTS 及以上版本的 MediaWiki 扩展，支持 MediaWiki 支持的任何数据库。Echo、CheckUser、SpamBlacklist 和 CDN（例如 Varnish）都是可选的：装了哪个，GlowThread 就用哪个。界面是一个 Vue 3.5 应用，使用 shadcn-vue 组件（Reka UI）和限定作用域的 Tailwind CSS，用 Vite 构建，并与自带的 Vue 运行时打包在一起，因为 MediaWiki 1.43 自带的是 Vue 3.4，而当前的 Reka UI 需要 3.5。一个始终加载的小脚本只在评论区接近视口时才加载应用。
+适用于 MediaWiki 1.47 LTS 及以上版本的 MediaWiki 扩展，支持 MediaWiki 支持的任何数据库。Echo、CheckUser、SpamBlacklist 和 CDN（例如 Varnish）都是可选的：装了哪个，GlowThread 就用哪个。界面是一个 Vue 3.5 应用，使用 shadcn-vue 组件（Reka UI）和限定作用域的 Tailwind CSS，用 Vite 构建。它使用 MediaWiki 自带的 Vue（`vue` 模块，MediaWiki 1.47 中是 Vue 3.5），而不是打包一份自己的。一个始终加载的小脚本只在评论区接近视口时才加载应用。
 
 ## 用户
 
