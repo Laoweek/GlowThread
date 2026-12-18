@@ -50,14 +50,10 @@ if ( is_file( "$IP/extensions/MobileFrontend/extension.json" ) ) {
 }
 
 // Bundled extensions a comment system talks to.
-wfLoadExtensions( [ 'Echo', 'Thanks', 'SpamBlacklist' ] );
+wfLoadExtensions( [ 'Echo', 'Thanks', 'SpamBlacklist', 'CheckUser' ] );
 // No remote blacklist: the local MediaWiki:Spam-blacklist page (seeded by setup.sh) blocks
 // links to spam.example.
 $wgBlacklistSettings = [ 'spam' => [ 'files' => [] ] ];
-
-if ( is_file( "$IP/extensions/CheckUser/extension.json" ) ) {
-	wfLoadExtension( 'CheckUser' );
-}
 
 // Comments: FlowThread in legacy mode, otherwise GlowThread. Never both, they both claim
 // action=flowthread. update.php leaves the tables of the unloaded one alone.

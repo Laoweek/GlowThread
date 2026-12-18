@@ -2,12 +2,12 @@ English | [简体中文](README.zh-CN.md)
 
 # GlowThread dev wiki
 
-A local MediaWiki 1.43 for developing and testing GlowThread. It is a small English community cookbook ("GlowThread Dev") with made-up pages, accounts and comment threads, served through Varnish like a wiki with a cache in front. Nothing in it comes from a real wiki. One page, `Kitchen talk`, holds real public comments from the CC0 Civil Comments archive (news-site comments, selected and reviewed by hand) for real-world volume and thread shape.
+A local MediaWiki 1.47 for developing and testing GlowThread. It is a small English community cookbook ("GlowThread Dev") with made-up pages, accounts and comment threads, served through Varnish like a wiki with a cache in front. Nothing in it comes from a real wiki. One page, `Kitchen talk`, holds real public comments from the CC0 Civil Comments archive (news-site comments, selected and reviewed by hand) for real-world volume and thread shape.
 
 ```
 browser ── 127.0.0.1:8150 ──> varnish (9.0, varnish/default.vcl)
                                   │
-browser ── 127.0.0.1:8151 ──> mediawiki (official mediawiki:1.43 image, Apache + PHP 8.3) ──> db (MariaDB 10.11)
+browser ── 127.0.0.1:8151 ──> mediawiki (official mediawiki:1.47 image, Apache + PHP 8.3) ──> db (MariaDB 10.11)
                               jobrunner (same image, runs queued jobs)                    ──┘
 ```
 
@@ -15,7 +15,7 @@ browser ── 127.0.0.1:8151 ──> mediawiki (official mediawiki:1.43 image, 
 
 - Docker with Compose v2: Docker Desktop, [Colima](https://github.com/abiosoft/colima) (`colima start`) or Docker Engine on Linux.
 - git and bash.
-- About 3 GB of disk for the images (mediawiki 1.5 GB, varnish 0.5 GB, mariadb 0.4 GB, composer 0.3 GB) and a few hundred MB for the database.
+- About 2.5 GB of disk for the images (mediawiki 1.5 GB, varnish 0.5 GB, mariadb 0.4 GB) and a few hundred MB for the database.
 
 PHP, Composer and Node are not needed on your machine. Everything runs in containers.
 
@@ -67,7 +67,7 @@ Settings through environment variables:
 | `GLOWTHREAD_DEV_LEGACY` | `0` | `1` loads FlowThread instead of GlowThread |
 | `GLOWTHREAD_DEV_LEGACY_COMPAT` | `0` | `1` turns on `$wgGlowThreadLegacyCompat`. Cannot be combined with `GLOWTHREAD_DEV_LEGACY=1` |
 | `GLOWTHREAD_DEV_DB` | `mariadb` | `mysql` runs MySQL 8.0 instead (see [MySQL](#mysql)) |
-| `GLOWTHREAD_DEV_MW_IMAGE` | `mediawiki:1.43` | Another MediaWiki image, for example a newer 1.43 patch release |
+| `GLOWTHREAD_DEV_MW_IMAGE` | `mediawiki:1.47` | Another MediaWiki image, for example a newer 1.47 patch release |
 | `GLOWTHREAD_DEV_LOAD_TEST_COMMENTS` | `400` | Comments generated on `Sandbox/Load test` (only when it has none, so use it with `--reset`) |
 
 Pass them to every `setup.sh` run, for example `GLOWTHREAD_DEV_PORT=8250 GLOWTHREAD_DEV_DIRECT_PORT=8251 ./setup.sh`. Compose itself does not read `.env.local`, so start the stack with `./setup.sh`. After a first run, a plain `docker compose up -d` also works (with the default settings), because the database keeps the passwords it was created with.
@@ -134,15 +134,15 @@ Seeding skips every page that already has comments, so your own test comments su
 - Database: the installer's defaults (binary table options), with the table prefix `gt_` so that prefix handling stays tested.
 - Caches: no Redis. The object, session and parser caches live in the database, which the web server, the job runner and maintenance scripts share, so a seed or import run invalidates what the web server sees. APCu is the per-server cache.
 - Skins: Vector 2022 (default), legacy Vector (`?useskin=vector`), Citizen (`?useskin=citizen`). Phones get Minerva through MobileFrontend.
-- Extensions: Echo, Thanks and SpamBlacklist (bundled with the image), CheckUser and MobileFrontend (fetched), GlowThread (mounted), FlowThread (fetched, legacy mode only).
+- Extensions: Echo, Thanks, SpamBlacklist and CheckUser (bundled with the image), MobileFrontend (fetched), GlowThread (mounted), FlowThread (fetched, legacy mode only).
 - GlowThread: its defaults, plus comments on user pages (`$wgGlowThreadNamespaces` main and User). `$wgGlowThreadLegacyCompat` stays off (its default) except in the import test.
 - CDN: `$wgUseCdn`, PURGE to Varnish, `X-Forwarded-For` trusted from the Docker networks.
 
-Third-party code (`fetch.sh`, pinned to exact commits, gitignored): CheckUser and MobileFrontend from their REL1_43 branches on Wikimedia's Gerrit, Citizen 3.25.1, and FlowThread 1.3.3 from https://github.com/nbdd0121/MW-FlowThread (its newest release, the last one that runs on MediaWiki 1.43: later master commits use a class name that 1.43 does not have). CheckUser's one runtime dependency (firebase/php-jwt) is installed by a throwaway `composer:2.11.3` container. To update a pin, change the commit in `fetch.sh` and delete that folder.
+Third-party code (`fetch.sh`, pinned to exact commits, gitignored): MobileFrontend from its REL1_47 branch on Wikimedia's Gerrit, Citizen 3.25.2, and FlowThread from https://github.com/nbdd0121/MW-FlowThread at the head of its pull request #82, "Support MediaWiki 1.44 through 1.47" (its newest release, 1.3.3, uses class aliases that MediaWiki 1.44 removed, and its master fails on 1.47 when posting). To update a pin, change the commit in `fetch.sh` and delete that folder.
 
 Why these choices:
 
-- **Official image, no build.** `mediawiki:1.43` already has Apache, short URLs, APCu, intl and the bundled extensions. The dev settings (`config/php.ini`, `config/apache-access.conf`) are mounted, so there is nothing to build or rebuild.
+- **Official image, no build.** `mediawiki:1.47` already has Apache, short URLs, APCu, intl and the bundled extensions. The dev settings (`config/php.ini`, `config/apache-access.conf`) are mounted, so there is nothing to build or rebuild.
 - **MariaDB 10.11.** The LTS release MediaWiki's installer is most often used with, with the installer's default binary tables. MySQL 8.0 stays one variable away.
 - **No Redis.** Nothing needs it. A database cache is shared by every process, an APCu-only cache would not be seen by maintenance scripts.
 - **Varnish 9.1** with a VCL based on MediaWiki's manual, so caching bugs (a response that sets a cookie, a list that is never purged) show up here before they reach a wiki with a cache.

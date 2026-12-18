@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
-# Fetch the third-party code the dev wiki needs that the mediawiki:1.43 image does not ship.
+# Fetch the third-party code the dev wiki needs that the mediawiki:1.47 image does not ship.
 # Everything lands in dev/extensions and dev/skins (gitignored) and only ever runs inside the
-# containers. Pinned to exact commits, chosen on 2026-12-10:
-#   CheckUser      REL1_43 branch  365c0bd9 (Wikimedia Gerrit, or its GitHub mirror)
-#   MobileFrontend REL1_43 branch  e4d9ea8a (Wikimedia Gerrit, or its GitHub mirror)
-#   Citizen        v3.25.1 tag     cc4fbf51 (needs MediaWiki >= 1.43)
-#   FlowThread     v1.3.3 tag      89344e09 (2023-01-15), legacy mode only. Its newer master commits
-#                  type-hint MediaWiki\Skin\Skin, which MediaWiki 1.43 does not have, so every page
-#                  view fails there.
+# containers. Pinned to exact commits, chosen on 2026-12-17:
+#   MobileFrontend REL1_47 branch  79c87554 (Wikimedia Gerrit, or its GitHub mirror)
+#   Citizen        v3.25.2 tag     d031305b (2026-12-05, needs MediaWiki >= 1.43; its newer master
+#                  commits need >= 1.47 but are not released yet)
+#   FlowThread     PR #82 head     fada0e31 (2026-11-19, "Support MediaWiki 1.44 through 1.47",
+#                  open, not merged), legacy mode only. The last release, v1.3.3, uses class
+#                  aliases that MediaWiki 1.44 removed, and master calls ParserOutput::getText(),
+#                  which 1.47 removed, so posting a comment fails there.
+# The image bundles CheckUser (REL1_47) and its Composer dependency, so it is not fetched.
 # To update one, change its commit here and delete its folder.
 #
 # Idempotent: a checkout at the right commit is kept. A checkout at another commit is left alone
@@ -55,13 +57,10 @@ fetch() {
 	exit 1
 }
 
-fetch 365c0bd9dbb1bae99fc48f4f5dcda26ce2b7211d extensions/CheckUser \
-	https://gerrit.wikimedia.org/r/mediawiki/extensions/CheckUser \
-	https://github.com/wikimedia/mediawiki-extensions-CheckUser.git
-fetch e4d9ea8afaef71787acb5a020751e068574eaac4 extensions/MobileFrontend \
+fetch 79c87554b2c501e981766b18cb5be2a3c319d959 extensions/MobileFrontend \
 	https://gerrit.wikimedia.org/r/mediawiki/extensions/MobileFrontend \
 	https://github.com/wikimedia/mediawiki-extensions-MobileFrontend.git
-fetch cc4fbf5112777f2009364af13d8fcee64765488e skins/Citizen \
+fetch d031305bca05e3eb8871ec289922ef2495c1508d skins/Citizen \
 	https://github.com/StarCitizenTools/mediawiki-skins-Citizen.git
-fetch 89344e0949235e58f75a6dd2c2c5fd6a1729aa4e extensions/FlowThread \
+fetch fada0e31bc1708bda9c766d6538c386aef3208ea extensions/FlowThread \
 	https://github.com/nbdd0121/MW-FlowThread.git

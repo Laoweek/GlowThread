@@ -23,8 +23,6 @@ GLOWTHREAD_DEV_LOAD_TEST_COMMENTS=${GLOWTHREAD_DEV_LOAD_TEST_COMMENTS:-400}
 # The extension under test: the project root, or another checkout (a path Docker can mount).
 export GLOWTHREAD_SRC=${GLOWTHREAD_SRC:-..}
 WIKI="http://localhost:$GLOWTHREAD_DEV_PORT"
-# Composer, only to install CheckUser's runtime dependency (firebase/php-jwt).
-COMPOSER_IMAGE=composer:2.11.3
 
 log() { printf '\033[1msetup:\033[0m %s\n' "$*"; }
 die() {
@@ -121,25 +119,6 @@ set -a
 # shellcheck disable=SC1091
 . ./.env.local
 set +a
-
-# CheckUser needs firebase/php-jwt, which MediaWiki 1.43 does not ship. Composer runs in a
-# throwaway container on CheckUser's "require" list only (its dev tools are not needed) and
-# writes extensions/CheckUser/vendor.
-if [ ! -f extensions/CheckUser/vendor/autoload.php ]; then
-	log "installing CheckUser's Composer dependencies ($COMPOSER_IMAGE)"
-	docker run --rm --user "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer \
-		-v "$PWD/extensions/CheckUser:/work" --entrypoint sh "$COMPOSER_IMAGE" -ec '
-			mkdir -p /tmp/runtime
-			php -r '\''
-				$manifest = json_decode( file_get_contents( "/work/composer.json" ), true );
-				file_put_contents( "/tmp/runtime/composer.json", json_encode( [
-					"require" => $manifest["require"],
-					"config" => [ "vendor-dir" => "/work/vendor", "platform" => [ "php" => "8.1.0" ] ],
-				] ) );
-			'\''
-			composer install -d /tmp/runtime --no-scripts --no-plugins --no-interaction --no-progress --quiet
-		'
-fi
 
 mode="GlowThread"
 [ "$GLOWTHREAD_DEV_LEGACY" = 1 ] && mode="legacy mode: FlowThread"

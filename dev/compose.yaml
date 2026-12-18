@@ -1,13 +1,13 @@
-# Local MediaWiki 1.43 stack for developing GlowThread:
+# Local MediaWiki 1.47 stack for developing GlowThread:
 #   Varnish -> Apache/PHP (official mediawiki image) -> MariaDB 10.11, plus a job runner.
 # Start it with ./setup.sh (see README.md). Ports listen on 127.0.0.1 only.
 name: glowthread
 
 # The web server and the job runner share the code, the settings and the data volume.
 x-mediawiki: &mediawiki
-  # A moving tag on purpose, so the dev wiki gets MediaWiki 1.43 security releases. To pin an
+  # A moving tag on purpose, so the dev wiki gets MediaWiki 1.47 security releases. To pin an
   # exact build, set GLOWTHREAD_DEV_MW_IMAGE to mediawiki:<version>@sha256:<digest>.
-  image: ${GLOWTHREAD_DEV_MW_IMAGE:-mediawiki:1.43}
+  image: ${GLOWTHREAD_DEV_MW_IMAGE:-mediawiki:1.47}
   restart: unless-stopped
   environment:
     # config/LocalSettings.php loads the installer output from the data volume, then the dev settings.
@@ -40,9 +40,8 @@ x-mediawiki: &mediawiki
     - ./config/php.ini:/usr/local/etc/php/conf.d/zz-glowthread-dev.ini:ro
     - ./maintenance:/dev-maintenance:ro
     - ./seed:/dev-seed:ro
-    # Third-party code fetched by fetch.sh. Echo, Thanks, SpamBlacklist, Vector and
+    # Third-party code fetched by fetch.sh. Echo, Thanks, SpamBlacklist, CheckUser, Vector and
     # MinervaNeue come with the image.
-    - ./extensions/CheckUser:/var/www/html/extensions/CheckUser:ro
     - ./extensions/MobileFrontend:/var/www/html/extensions/MobileFrontend:ro
     - ./extensions/FlowThread:/var/www/html/extensions/FlowThread:ro
     - ./skins/Citizen:/var/www/html/skins/Citizen:ro

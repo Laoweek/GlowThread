@@ -1,6 +1,6 @@
 name: End-to-end
 
-# Playwright (tests/e2e) against the full dev stack from dev/setup.sh: the official MediaWiki 1.43
+# Playwright (tests/e2e) against the full dev stack from dev/setup.sh: the official MediaWiki 1.47
 # image, MariaDB, Varnish and a job runner, seeded with the content in dev/seed. Too slow
 # for every push, so nightly and on demand.
 # It tests the committed build in resources/dist (CI checks that it matches the source).

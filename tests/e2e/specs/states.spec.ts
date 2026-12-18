@@ -183,7 +183,7 @@ test.describe('viewer and page states', () => {
 
   test('a rate limit says how long to wait', async ({ wiki, page }) => {
     await wiki.as('Alice')
-    await page.route('**/api.php', async (route) => {
+    await page.route((url) => url.pathname.endsWith('/api.php'), async (route) => {
       if ((route.request().postData() || '').indexOf('action=glowthreadpost') >= 0) {
         await route.fulfill({ json: { errors: [{ code: 'ratelimited', text: 'slow down', data: { retryAfter: 30 } }] } })
       } else {

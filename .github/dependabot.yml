@@ -34,7 +34,7 @@ updates:
       interval: monthly
     cooldown:
       default-days: 7
-  # dev/compose.yaml: the Varnish image is pinned by digest. The MediaWiki image tracks 1.43 on
+  # dev/compose.yaml: the Varnish image is pinned by digest. The MediaWiki image tracks 1.47 on
   # purpose, and the database images come from dev/setup.sh, which Dependabot does not read, so
   # only Varnish gets updates.
   - package-ecosystem: docker-compose

@@ -40,7 +40,7 @@ async function shot(name, { device = desktop, night = false, sub = 'queue', quer
     // Moderation answered by a stand-in (held comments approved): the seeded queue stays as
     // it is, and the counts the hub asks for afterwards agree with the stand-in.
     let approved = 0
-    await page.route('**/api.php', async (route) => {
+    await page.route((url) => url.pathname.endsWith('/api.php'), async (route) => {
       const body = route.request().postData() || ''
       if (route.request().method() !== 'POST' || !body.includes('glowthreadmoderate')) return route.continue()
       const params = new URLSearchParams(body)

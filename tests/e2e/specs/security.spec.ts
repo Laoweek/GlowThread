@@ -95,16 +95,19 @@ test.describe('security fixes (comment section)', () => {
       const real = document.querySelector('.ext-glowthread')!
       const active = document.activeElement as HTMLElement
       const portals = Array.from(document.querySelectorAll('[id="glowthread-portal"]'))
+      const decoys = Array.from(document.querySelectorAll('[id="glowthread"]')).filter((d) => d !== real)
       return {
         realInPageText: !!real.closest('.mw-parser-output, h1'),
-        decoysEmpty: Array.from(document.querySelectorAll('[id="glowthread"]')).filter((d) => d !== real).map((d) => d.childElementCount),
+        // At least the heading and the page text. Vector 2022 also copies the heading into its
+        // sticky header.
+        decoysEmpty: decoys.length >= 2 && decoys.every((d) => d.childElementCount === 0),
         focusInApp: !!active.closest('.gt-root') && active.id === 'gt-' + cid,
         overlaysOnBody: portals.filter((p) => p.classList.contains('gt-portal')).map((p) => p.parentNode === document.body),
         decoyPortalUnused: portals.filter((p) => p.closest('.mw-parser-output')).every((p) => !p.classList.contains('gt-portal')),
         sectionName: real.querySelector('.glowthread')!.getAttribute('aria-label'),
       }
     }, id)
-    expect(where).toEqual({ realInPageText: false, decoysEmpty: [0, 0], focusInApp: true, overlaysOnBody: [true], decoyPortalUnused: true, sectionName: 'Comments' })
+    expect(where).toEqual({ realInPageText: false, decoysEmpty: true, focusInApp: true, overlaysOnBody: [true], decoyPortalUnused: true, sectionName: 'Comments' })
   })
 
   test('pages with comments cannot be framed for logged-in readers: views and diffs', async ({ wiki }) => {

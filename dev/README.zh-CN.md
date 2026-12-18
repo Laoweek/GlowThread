@@ -2,12 +2,12 @@
 
 # GlowThread 开发用维基
 
-用于开发和测试 GlowThread 的本地 MediaWiki 1.43。它是一个小型的英文社区食谱维基（“GlowThread Dev”），页面、账号和评论串都是虚构的，并且像前面有缓存的维基一样通过 Varnish 提供服务。其中没有任何内容来自真实的维基。其中一个页面 `Kitchen talk` 收录了来自 CC0 Civil Comments 存档的真实公开评论（新闻网站上的评论，经人工挑选和审核），以提供真实的评论量和评论串结构。
+用于开发和测试 GlowThread 的本地 MediaWiki 1.47。它是一个小型的英文社区食谱维基（“GlowThread Dev”），页面、账号和评论串都是虚构的，并且像前面有缓存的维基一样通过 Varnish 提供服务。其中没有任何内容来自真实的维基。其中一个页面 `Kitchen talk` 收录了来自 CC0 Civil Comments 存档的真实公开评论（新闻网站上的评论，经人工挑选和审核），以提供真实的评论量和评论串结构。
 
 ```
 browser ── 127.0.0.1:8150 ──> varnish (9.0, varnish/default.vcl)
                                   │
-browser ── 127.0.0.1:8151 ──> mediawiki (official mediawiki:1.43 image, Apache + PHP 8.3) ──> db (MariaDB 10.11)
+browser ── 127.0.0.1:8151 ──> mediawiki (official mediawiki:1.47 image, Apache + PHP 8.3) ──> db (MariaDB 10.11)
                               jobrunner (same image, runs queued jobs)                    ──┘
 ```
 
@@ -15,7 +15,7 @@ browser ── 127.0.0.1:8151 ──> mediawiki (official mediawiki:1.43 image, 
 
 - 带 Compose v2 的 Docker：Docker Desktop、[Colima](https://github.com/abiosoft/colima)（`colima start`）或 Linux 上的 Docker Engine。
 - git 和 bash。
-- 镜像约占 3 GB 磁盘空间（mediawiki 1.5 GB、varnish 0.5 GB、mariadb 0.4 GB、composer 0.3 GB），数据库另需几百 MB。
+- 镜像约占 2.5 GB 磁盘空间（mediawiki 1.5 GB、varnish 0.5 GB、mariadb 0.4 GB），数据库另需几百 MB。
 
 你的机器上不需要安装 PHP、Composer 和 Node。所有东西都在容器中运行。
 
@@ -67,7 +67,7 @@ open http://localhost:8150/wiki/Sourdough_starter
 | `GLOWTHREAD_DEV_LEGACY` | `0` | `1` 加载 FlowThread 而不是 GlowThread |
 | `GLOWTHREAD_DEV_LEGACY_COMPAT` | `0` | `1` 开启 `$wgGlowThreadLegacyCompat`。不能与 `GLOWTHREAD_DEV_LEGACY=1` 同时使用 |
 | `GLOWTHREAD_DEV_DB` | `mariadb` | `mysql` 改为运行 MySQL 8.0（见 [MySQL](#mysql)） |
-| `GLOWTHREAD_DEV_MW_IMAGE` | `mediawiki:1.43` | 使用其他 MediaWiki 镜像，例如更新的 1.43 补丁版本 |
+| `GLOWTHREAD_DEV_MW_IMAGE` | `mediawiki:1.47` | 使用其他 MediaWiki 镜像，例如更新的 1.47 补丁版本 |
 | `GLOWTHREAD_DEV_LOAD_TEST_COMMENTS` | `400` | 在 `Sandbox/Load test` 上生成的评论数（仅在该页面还没有评论时生成，所以要与 `--reset` 一起使用） |
 
 每次运行 `setup.sh` 都要传入这些变量，例如 `GLOWTHREAD_DEV_PORT=8250 GLOWTHREAD_DEV_DIRECT_PORT=8251 ./setup.sh`。Compose 本身不读取 `.env.local`，所以请用 `./setup.sh` 启动整套服务。首次运行之后，直接运行 `docker compose up -d` 也可以（使用默认设置），因为数据库会保留创建时的密码。
@@ -134,15 +134,15 @@ MediaWiki 信任来自 Docker 网络的 `X-Forwarded-For`，所以测试可以�
 - 数据库：安装程序的默认设置（二进制表选项），表前缀为 `gt_`，以便持续测试对前缀的处理。
 - 缓存：不使用 Redis。对象缓存、会话缓存和解析器缓存都存放在数据库中，Web 服务器、作业执行进程和维护脚本共用这个数据库，所以种子填充或导入会让 Web 服务器看到的缓存失效。APCu 用作单服务器缓存。
 - 皮肤：Vector 2022（默认）、旧版 Vector（`?useskin=vector`）、Citizen（`?useskin=citizen`）。手机通过 MobileFrontend 使用 Minerva。
-- 扩展：Echo、Thanks 和 SpamBlacklist（镜像自带），CheckUser 和 MobileFrontend（另行获取），GlowThread（挂载），FlowThread（另行获取，仅用于旧版模式）。
+- 扩展：Echo、Thanks、SpamBlacklist 和 CheckUser（镜像自带），MobileFrontend（另行获取），GlowThread（挂载），FlowThread（另行获取，仅用于旧版模式）。
 - GlowThread：使用默认设置，另外允许在用户页上评论（`$wgGlowThreadNamespaces` 为主命名空间和 User）。`$wgGlowThreadLegacyCompat` 保持关闭（默认值），导入测试除外。
 - CDN：`$wgUseCdn`，向 Varnish 发送 PURGE，信任来自 Docker 网络的 `X-Forwarded-For`。
 
-第三方代码（`fetch.sh`，固定到确切的提交，已被 gitignore 忽略）：来自 Wikimedia Gerrit 上 REL1_43 分支的 CheckUser 和 MobileFrontend，Citizen 3.25.1，以及来自 https://github.com/nbdd0121/MW-FlowThread 的 FlowThread 1.3.3（它的最新发布版本，也是最后一个能在 MediaWiki 1.43 上运行的版本：之后 master 上的提交使用了 1.43 中没有的类名）。CheckUser 唯一的运行时依赖（firebase/php-jwt）由一个临时的 `composer:2.11.3` 容器安装。要更新固定的版本，请修改 `fetch.sh` 中的提交并删除对应的文件夹。
+第三方代码（`fetch.sh`，固定到确切的提交，已被 gitignore 忽略）：来自 Wikimedia Gerrit 上 REL1_47 分支的 MobileFrontend，Citizen 3.25.2，以及来自 https://github.com/nbdd0121/MW-FlowThread 的 FlowThread，固定在其拉取请求 #82“Support MediaWiki 1.44 through 1.47”的最新提交（它的最新发布版本 1.3.3 使用了 MediaWiki 1.44 已移除的类别名，而它的 master 在 1.47 上发表评论时会出错）。要更新固定的版本，请修改 `fetch.sh` 中的提交并删除对应的文件夹。
 
 为什么这样选择：
 
-- **官方镜像，无需构建。** `mediawiki:1.43` 已包含 Apache、短 URL、APCu、intl 和自带的扩展。开发设置（`config/php.ini`、`config/apache-access.conf`）以挂载方式提供，所以没有需要构建或重新构建的东西。
+- **官方镜像，无需构建。** `mediawiki:1.47` 已包含 Apache、短 URL、APCu、intl 和自带的扩展。开发设置（`config/php.ini`、`config/apache-access.conf`）以挂载方式提供，所以没有需要构建或重新构建的东西。
 - **MariaDB 10.11。** 这是 MediaWiki 安装程序最常搭配使用的 LTS 版本，使用安装程序默认的二进制表。改用 MySQL 8.0 只需设置一个变量。
 - **不使用 Redis。** 没有任何东西需要它。数据库缓存由所有进程共用，而只用 APCu 的缓存对维护脚本不可见。
 - **Varnish 9.1**，使用基于 MediaWiki 手册的 VCL，这样缓存方面的错误（设置了 Cookie 的响应、从不被清除的列表）会先在这里暴露，而不是等到出现在带缓存的维基上。
