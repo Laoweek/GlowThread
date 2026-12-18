@@ -4,7 +4,7 @@ English | [简体中文](README.zh-CN.md)
 
 The browser side of GlowThread: the comment section under articles (`src/comments/`), the moderation hub on Special:GlowThread (`src/admin/`), the shared design system (`src/design/`, `src/ui/`), helpers (`src/lib/`, `src/shared/`), and the build that turns them into ResourceLoader bundles in `resources/dist/`.
 
-Vue 3.5 (bundled, because MediaWiki 1.43 ships Vue 3.4 and Reka UI 2.11 needs 3.5), Reka UI 2.11 primitives with hand-ported shadcn-vue components, Tailwind CSS 4 with the `gt:` prefix, Lucide icons, Vite 8.
+Vue 3.5 from MediaWiki core (the `vue` module, Vue 3.5.13 in MediaWiki 1.47: the bundles leave Vue out and `require( 'vue' )` returns core's, and `package.json` pins the same version for the compiler and types), Reka UI 2.11 primitives with hand-ported shadcn-vue components, Tailwind CSS 4 with the `gt:` prefix, Lucide icons, Vite 8.
 
 ## Commands
 
@@ -13,7 +13,7 @@ Run in `client/` with Node 26 and pnpm 12 (`packageManager` in package.json):
 | Command | Does |
 |---|---|
 | `pnpm install` | Installs the pinned versions from `pnpm-lock.yaml` (7-day release age, see `pnpm-workspace.yaml`) |
-| `pnpm build` | Cleans `resources/dist/`, builds every app, then runs `pnpm check`. Next to each bundle it writes `<name>.licenses.txt`: every npm package whose code is in the bundle or its chunks, and Tailwind CSS for the stylesheet, with its version, license and license text (`scripts/vite-plugin-licenses.mjs`). Reka UI's `useId` gets Vue's `useId` by name instead of the whole `vue` namespace, so the bundles leave out the parts of Vue they do not use (`scripts/vite-plugin-reka-useid.mjs`, which stops the build when a Reka UI upgrade changes that file). The output is committed and must be reproducible: a fresh `pnpm install && pnpm build` gives identical bytes |
+| `pnpm build` | Cleans `resources/dist/`, builds every app, then runs `pnpm check`. Next to each bundle it writes `<name>.licenses.txt`: every npm package whose code is in the bundle or its chunks, and Tailwind CSS for the stylesheet, with its version, license and license text (`scripts/vite-plugin-licenses.mjs`). The output is committed and must be reproducible: a fresh `pnpm install && pnpm build` gives identical bytes |
 | `pnpm check` | Static checks of the bundles: ES2017 syntax inside ResourceLoader's wrapper, no `eval`, no CSS the browser floor drops, CSS that flips safely for right-to-left languages, each file registered in extension.json as the module its name implies with the modules it requires as dependencies, no Reka UI overlays in the first comment module, sizes against the budget |
 | `pnpm test` | Vitest unit tests (`tests/`): formatting, avatar colours and contrast, segments, mentions, error messages, the store, message files |
 | `pnpm tokens css`, `pnpm tokens docs` | Writes `src/design/tokens.css` and the token tables of `docs/theming.md` and `docs/zh-CN/theming.md` from `src/design/tokens.json` ([design tokens](#design-tokens)), and their part tables from `src/design/parts.ts` ([part hooks](#part-hooks)) |
@@ -176,7 +176,7 @@ UI messages live in `i18n/ui/{en,zh-hans,zh-hant,qqq}.json` with the prefix `glo
 
 ## Moderation hub (`src/admin/`)
 
-`ext.glowThread.admin`, loaded only by Special:GlowThread (readers never load it), about 88 kB gzip with its own Vue (budget 120 kB). `main.ts` mounts the app into `#ext-glowthread-admin`, replacing the server's no-JavaScript notice.
+`ext.glowThread.admin`, loaded only by Special:GlowThread (readers never load it), about 66 kB gzip (budget 120 kB), plus MediaWiki's `vue` module. `main.ts` mounts the app into `#ext-glowthread-admin`, replacing the server's no-JavaScript notice.
 
 - Queue order (`sort`: Most reported, Newest, Oldest) and the reporter filter (`reporter`, reached from the frequent-reporter badge and from a user record) are part of the address. Authors' registration and block come with each comment; word-filter holds show the recorded matching lines (`mod.holdMatches`), with the filter test as the fallback.
 - Layout by the app's own width (a `ResizeObserver`, since container queries need Chrome 105): from 1080 px a rail (Queue, Settings, log and filter links), the queue and the record side by side; from 720 px the rail becomes a row above (Queue and Settings as a segmented switch, so it does not look like the queue tabs) and the record stays beside the queue; below that the record opens as a sheet (a bottom sheet on phones).

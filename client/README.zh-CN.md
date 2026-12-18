@@ -4,7 +4,7 @@
 
 GlowThread 的浏览器端：文章下方的评论区（`src/comments/`）、Special:评论管理 上的管理中心（`src/admin/`）、共用的设计系统（`src/design/`、`src/ui/`）、辅助代码（`src/lib/`、`src/shared/`），以及把它们构建为 `resources/dist/` 中 ResourceLoader 代码包的构建过程。
 
-Vue 3.5（打包在代码中，因为 MediaWiki 1.43 自带的是 Vue 3.4，而 Reka UI 2.11 需要 3.5），Reka UI 2.11 基础组件加上手工移植的 shadcn-vue 组件，带 `gt:` 前缀的 Tailwind CSS 4，Lucide 图标，Vite 8。
+来自 MediaWiki 核心的 Vue 3.5（`vue` 模块，MediaWiki 1.47 中是 Vue 3.5.13：代码包不含 Vue，`require( 'vue' )` 返回核心的 Vue，`package.json` 固定了相同的版本，供编译器和类型使用），Reka UI 2.11 基础组件加上手工移植的 shadcn-vue 组件，带 `gt:` 前缀的 Tailwind CSS 4，Lucide 图标，Vite 8。
 
 ## 命令
 
@@ -13,7 +13,7 @@ Vue 3.5（打包在代码中，因为 MediaWiki 1.43 自带的是 Vue 3.4，而 
 | 命令 | 作用 |
 |---|---|
 | `pnpm install` | 按 `pnpm-lock.yaml` 安装固定的版本（要求发布满 7 天，见 `pnpm-workspace.yaml`） |
-| `pnpm build` | 清空 `resources/dist/`，构建每个应用，然后运行 `pnpm check`。它在每个代码包旁边写入 `<name>.licenses.txt`：代码包含在该代码包或其分块中的每个 npm 包，样式表则还有 Tailwind CSS，并附上版本、许可证和许可证全文（`scripts/vite-plugin-licenses.mjs`）。Reka UI 的 `useId` 按名称导入 Vue 的 `useId`，而不是整个 `vue` 命名空间，因此代码包不含 Vue 中用不到的部分（`scripts/vite-plugin-reka-useid.mjs`，Reka UI 升级改变了那个文件时会让构建失败）。构建输出会提交到仓库，并且必须可复现：全新执行 `pnpm install && pnpm build` 会得到逐字节相同的结果 |
+| `pnpm build` | 清空 `resources/dist/`，构建每个应用，然后运行 `pnpm check`。它在每个代码包旁边写入 `<name>.licenses.txt`：代码包含在该代码包或其分块中的每个 npm 包，样式表则还有 Tailwind CSS，并附上版本、许可证和许可证全文（`scripts/vite-plugin-licenses.mjs`）。构建输出会提交到仓库，并且必须可复现：全新执行 `pnpm install && pnpm build` 会得到逐字节相同的结果 |
 | `pnpm check` | 对代码包做静态检查：ResourceLoader 包装函数内为 ES2017 语法，没有 `eval`，没有最旧的受支持浏览器会丢弃的 CSS，CSS 能为从右到左的语言安全翻转，每个文件都按文件名对应的模块注册在 extension.json 中，并把它所需的模块列为依赖，评论区的第一个模块中没有 Reka UI 浮层，大小不超出预算 |
 | `pnpm test` | Vitest 单元测试（`tests/`）：格式化、头像颜色和对比度、文本片段、提及、错误消息、store、消息文件 |
 | `pnpm tokens css`、`pnpm tokens docs` | 根据 `src/design/tokens.json` 写入 `src/design/tokens.css`，以及 `docs/theming.md` 和 `docs/zh-CN/theming.md` 中的令牌表格（见[设计令牌](#设计令牌)），并根据 `src/design/parts.ts` 写入这两个文档中的部件表格（见[部件钩子](#部件钩子)） |
@@ -176,7 +176,7 @@ UI 消息位于 `i18n/ui/{en,zh-hans,zh-hant,qqq}.json`，前缀为 `glowthread-
 
 ## 管理中心（`src/admin/`）
 
-`ext.glowThread.admin` 只由 Special:评论管理 加载（读者永远不会加载它），连同自带的 Vue 在 gzip 后约 88 kB（预算 120 kB）。`main.ts` 把应用挂载到 `#ext-glowthread-admin`，替换服务器输出的无 JavaScript 提示。
+`ext.glowThread.admin` 只由 Special:评论管理 加载（读者永远不会加载它），gzip 后约 66 kB（预算 120 kB），另加 MediaWiki 的 `vue` 模块。`main.ts` 把应用挂载到 `#ext-glowthread-admin`，替换服务器输出的无 JavaScript 提示。
 
 - 队列排序（`sort`：“举报最多”、“最新”、“最早”）和举报人筛选（`reporter`，从频繁举报人徽章和用户记录进入）是地址的一部分。每条评论都附带作者的注册信息和封禁情况。因敏感词进入待审核的评论会显示记录下来的命中行（`mod.holdMatches`），没有记录时退而使用敏感词测试。
 - 布局取决于应用自身的宽度（使用 `ResizeObserver`，因为容器查询需要 Chrome 105）：从 1080 px 起，侧边菜单（“队列”、“设置”、日志和敏感词链接）、队列和记录面板并排显示。从 720 px 起，侧边菜单变为上方的一行（“队列”和“设置”显示为分段切换按钮，以免看起来像队列的分类标签），记录面板仍在队列旁边。更窄时，记录在面板中打开（手机上为底部面板）。

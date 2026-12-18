@@ -34,7 +34,8 @@ export default function mwChunks({ out }) {
           const m = JSON.stringify(moduleOf(file))
           chunk.code = replaceRequire(this, chunk, file, '=>', `mw.loader.using(${m}).then(function(r){return r(${m})})`)
         }
-        for (const file of chunk.imports) {
+        // `vue` is external (MediaWiki's module), the other imports are files of this build.
+        for (const file of chunk.imports.filter((f) => f in bundle)) {
           // The bundle's module runs alone: it cannot wait for another.
           if (chunk.isEntry) this.error(`${out}.js: needs ${file} when it runs`)
           chunk.code = replaceRequire(this, chunk, file, '=', check(moduleOf(file)))

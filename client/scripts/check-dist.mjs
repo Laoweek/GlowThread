@@ -15,10 +15,12 @@ import cssjanus from 'cssjanus'
 const repo = fileURLToPath(new URL('../..', import.meta.url))
 const dist = path.join(repo, 'resources', 'dist')
 const init = path.join(repo, 'resources', 'init', 'index.js')
-// Budgets, JavaScript plus CSS, gzip: the comment section (about 64 kB, with the theming
+// Budgets, JavaScript plus CSS, gzip: the comment section (about 39 kB, with the theming
 // tokens), its modules loaded when needed (the open ⋯ menu, about 22 kB, and the composer,
-// report form and moderation tools, about 20 kB), and the moderation hub (about 88 kB,
+// report form and moderation tools, about 21 kB), and the moderation hub (about 66 kB,
 // loaded only on Special:GlowThread). A logged-in reader loads the comment section's three.
+// Vue is not counted: the apps use MediaWiki's `vue` module (about 57 kB in MediaWiki 1.47),
+// which other features of the wiki share.
 const BUDGET = { app: 115_000, 'app-menu': 25_000, 'app-extras': 25_000, 'app, logged in': 125_000, admin: 120_000, init: 2_000 }
 // Each file is a ResourceLoader module: <output>.js is ext.glowThread.<output>, and a chunk
 // <output>-<name>.js (scripts/vite-plugin-mw-chunks.mjs) is ext.glowThread.<output>.<name>.
@@ -184,10 +186,13 @@ for (const f of files.filter((f) => f.endsWith('.js')).sort()) {
   const def = MODULES[module]
   if (!def || !(def.packageFiles || []).includes('resources/dist/' + f)) errors.push(`${f}: not in the packageFiles of ${module} (extension.json)`)
   for (const [what, re] of Object.entries(LATER[name] || {})) if (re.test(js)) errors.push(`${f}: contains ${what}, which belong in a module loaded later`)
-  // A module the file requires must be a dependency, a module it loads must exist.
-  for (const [, verb, dep] of js.matchAll(/(require|mw\.loader\.using)\("(ext\.glowThread\.[\w.]+)"\)/g)) {
-    if (verb === 'require' && !(def && (def.dependencies || []).includes(dep))) errors.push(`${f}: requires ${dep}, which is not a dependency of ${module}`)
-    if (verb !== 'require' && !MODULES[dep]) errors.push(`${f}: loads ${dep}, which is not in extension.json`)
+  // A module the file requires (ours or MediaWiki's, such as `vue`) must be a dependency, a
+  // module it loads must exist.
+  for (const [, dep] of js.matchAll(/(?<![\w$.])require\("([^"./][^"]*)"\)/g)) {
+    if (!(def && (def.dependencies || []).includes(dep))) errors.push(`${f}: requires ${dep}, which is not a dependency of ${module}`)
+  }
+  for (const [, dep] of js.matchAll(/mw\.loader\.using\("(ext\.glowThread\.[\w.]+)"\)/g)) {
+    if (!MODULES[dep]) errors.push(`${f}: loads ${dep}, which is not in extension.json`)
   }
   // The bundles ship third-party code: their licenses go with them (a chunk's in its bundle's).
   let notices = ''
@@ -196,11 +201,13 @@ for (const f of files.filter((f) => f.endsWith('.js')).sort()) {
   } catch {
     errors.push(`${out}.licenses.txt: missing`)
   }
-  // Vue's code is in @vue/runtime-core and its sibling packages: `vue` itself only re-exports
-  // them, so it adds no code to a bundle and has no entry.
-  for (const pkg of ['@vue/runtime-core', 'reka-ui', css ? 'tailwindcss' : null]) {
+  for (const pkg of ['reka-ui', css ? 'tailwindcss' : null]) {
     if (notices && pkg && !new RegExp('^' + pkg + ' \\d', 'm').test(notices)) errors.push(`${out}.licenses.txt: no entry for ${pkg}`)
   }
+  // Vue comes from MediaWiki (`vue` is external in vite.config.ts): a second copy in a bundle
+  // would run apart from the one other code shares.
+  const ownVue = notices.match(/^@vue\/(?:runtime-\w+|reactivity) \d/m)
+  if (ownVue) errors.push(`${out}.licenses.txt: the bundle ships its own Vue (${ownVue[0]})`)
 }
 
 const parts = rows.filter((r) => /^app(-|$)/.test(r[0]))

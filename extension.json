@@ -532,6 +532,7 @@
 				"resources/dist/app.css"
 			],
 			"dependencies": [
+				"vue",
 				"mediawiki.api",
 				"mediawiki.user",
 				"mediawiki.util",
@@ -543,6 +544,7 @@
 				"resources/dist/app-menu.js"
 			],
 			"dependencies": [
+				"vue",
 				"ext.glowThread.app"
 			]
 		},
@@ -551,6 +553,7 @@
 				"resources/dist/app-extras.js"
 			],
 			"dependencies": [
+				"vue",
 				"ext.glowThread.app",
 				"ext.glowThread.app.menu"
 			]
@@ -565,6 +568,7 @@
 				"resources/dist/admin.css"
 			],
 			"dependencies": [
+				"vue",
 				"mediawiki.api",
 				"mediawiki.user",
 				"mediawiki.util",
