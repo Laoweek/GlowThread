@@ -74,7 +74,7 @@ class ListCacheTest extends MediaWikiIntegrationTestCase {
 			'logger' => LoggerFactory::getInstance( 'objectcache' ),
 		] );
 		$wanCache->setMockTime( $this->now );
-		$this->setService( 'MainWANObjectCache', $wanCache );
+		$this->setService( 'WANObjectCache', $wanCache );
 		// The check key of all pages exists on a running wiki: one made later counts as purged then
 		$this->getServiceContainer()->get( 'GlowThread.ListCache' )->touchAll();
 	}
@@ -395,8 +395,7 @@ class ListCacheTest extends MediaWikiIntegrationTestCase {
 			$this->getTestSysop()->getUser(),
 			[ 'reason' => 'test' ]
 		);
-		// renameUser() replaced rename() in 1.44
-		$this->assertTrue( method_exists( $rename, 'renameUser' ) ? $rename->renameUser()->isOK() : $rename->rename() );
+		$this->assertTrue( $rename->renameUser()->isOK() );
 	}
 
 	/**
@@ -558,10 +557,7 @@ class ListCacheTest extends MediaWikiIntegrationTestCase {
 			'hideName' => true,
 			'expiry' => 'infinity',
 		];
-		// DatabaseBlockStore::newUnsaved() came in 1.44
-		$block = method_exists( $store, 'newUnsaved' )
-			? $store->newUnsaved( $options + [ 'targetUser' => $user ] )
-			: new DatabaseBlock( $options + [ 'address' => $user ] );
+		$block = $store->newUnsaved( $options + [ 'targetUser' => $user ] );
 		$this->assertNotFalse( $store->insertBlock( $block ) );
 		$this->hideBlock = $block;
 	}
@@ -593,7 +589,7 @@ class ListCacheTest extends MediaWikiIntegrationTestCase {
 		$this->assertNotSame( $this->freshBody( $pageId, 'hot' ), $this->cachedBody( $pageId, 'hot' ), 'cached' );
 
 		$chronologyProtector = $this->createMock( ChronologyProtector::class );
-		$chronologyProtector->method( 'getTouched' )->willReturn( 1.0 );
+		$chronologyProtector->method( 'getTouched' )->willReturn( true );
 		$this->setService( 'ChronologyProtector', $chronologyProtector );
 		$this->nextRequest();
 		$this->queryServices = 0;
@@ -619,7 +615,7 @@ class ListCacheTest extends MediaWikiIntegrationTestCase {
 			$provider = $this->createMock( IConnectionProvider::class );
 			$provider->method( 'getReplicaDatabase' )->willReturn( $replica );
 			$cache = new ListCache(
-				$this->getServiceContainer()->getMainWANObjectCache(), $provider, $this->gtService( 'Config' )
+				$this->getServiceContainer()->getWANObjectCache(), $provider, $this->gtService( 'Config' )
 			);
 			$pageId = 900000 + $i;
 			$made = 0;
@@ -659,7 +655,6 @@ class ListCacheTest extends MediaWikiIntegrationTestCase {
 			$wanCache,
 			$this->getServiceContainer()->getConnectionProvider(),
 			$this->gtService( 'Config' ),
-			null,
 			null,
 			new HashBagOStuff()
 		);

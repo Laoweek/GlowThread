@@ -141,7 +141,7 @@ class PageDisplayHooksTest extends MediaWikiIntegrationTestCase {
 		$now = microtime( true ) - 3600;
 		$wanCache = new WANObjectCache( [ 'cache' => new HashBagOStuff() ] );
 		$wanCache->setMockTime( $now );
-		$this->setService( 'MainWANObjectCache', $wanCache );
+		$this->setService( 'WANObjectCache', $wanCache );
 		$page = $this->gtPage( 'GlowThread display page' );
 		$title = Title::newFromPageIdentity( $page );
 		$key = PageStateStore::makeViewKey( $wanCache, $page->getId() );

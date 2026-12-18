@@ -2,9 +2,6 @@
 
 namespace MediaWiki\Extension\GlowThread\Query;
 
-use DatabaseLogEntry;
-use LogEventsList;
-use LogPage;
 use MediaWiki\Block\DatabaseBlockStore;
 use MediaWiki\Extension\GlowThread\GlowThreadConfig;
 use MediaWiki\Extension\GlowThread\Model\PostRecord;
@@ -14,6 +11,9 @@ use MediaWiki\Extension\GlowThread\Store\PageStateStore;
 use MediaWiki\Extension\GlowThread\Store\PostStore;
 use MediaWiki\Extension\GlowThread\Store\ReportStore;
 use MediaWiki\Extension\GlowThread\Text\TextProcessor;
+use MediaWiki\Logging\DatabaseLogEntry;
+use MediaWiki\Logging\LogEventsList;
+use MediaWiki\Logging\LogPage;
 use MediaWiki\Page\PageStore;
 use MediaWiki\Permissions\Authority;
 use MediaWiki\Revision\RevisionRecord;

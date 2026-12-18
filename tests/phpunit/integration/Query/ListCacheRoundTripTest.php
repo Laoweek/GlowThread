@@ -110,7 +110,7 @@ class ListCacheRoundTripTest extends MediaWikiIntegrationTestCase {
 		};
 		$wanCache = new WANObjectCache( [ 'cache' => $this->store ] );
 		$wanCache->setMockTime( $this->now );
-		$this->setService( 'MainWANObjectCache', $wanCache );
+		$this->setService( 'WANObjectCache', $wanCache );
 		// One server cache for all requests, as APCu on a web server
 		$this->setService( 'LocalServerObjectCache', new HashBagOStuff() );
 		// The check key of all pages exists on a running wiki: one made later counts as purged then

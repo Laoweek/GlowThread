@@ -2,9 +2,9 @@
 
 namespace MediaWiki\Extension\GlowThread\Tests\Integration\Log;
 
-use ManualLogEntry;
 use MediaWiki\Context\RequestContext;
 use MediaWiki\Extension\GlowThread\Tests\Integration\GlowThreadTestTrait;
+use MediaWiki\Logging\ManualLogEntry;
 use MediaWiki\Title\Title;
 use MediaWikiIntegrationTestCase;
 

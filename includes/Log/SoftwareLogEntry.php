@@ -2,7 +2,7 @@
 
 namespace MediaWiki\Extension\GlowThread\Log;
 
-use ManualLogEntry;
+use MediaWiki\Logging\ManualLogEntry;
 
 /**
  * A log entry the software makes on its own in someone else's request, such as an automatic hold
@@ -21,8 +21,7 @@ class SoftwareLogEntry extends ManualLogEntry {
 	/** @inheritDoc */
 	public function getRecentChange( $newId = 0 ) {
 		$rc = parent::getRecentChange( $newId );
-		// RecentChange::setAttribute() is from MediaWiki 1.45
-		$rc->setAttribs( [ 'rc_ip' => self::IP ] + $rc->getAttributes() );
+		$rc->setAttribute( 'rc_ip', self::IP );
 		return $rc;
 	}
 }

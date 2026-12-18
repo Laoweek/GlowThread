@@ -43,7 +43,7 @@ use Wikimedia\WRStats\WRStatsRateLimiter;
  * users who can read the page are notified. One author notifies one user at most
  * MAX_PER_RECIPIENT times an hour with comment notifications, the rest are dropped. Does
  * nothing when Echo is not loaded. Event extra data holds only ints and strings, because Echo
- * on 1.46 stores it as JSON.
+ * stores it as JSON.
  *
  * When a comment is erased or its author deletes it, the reply and mention notifications it
  * caused (and FlowThread's for an imported comment) are hidden with Echo's own moderation

@@ -91,8 +91,7 @@ class LogListQueriesTest extends SpecialPageTestBase {
 		$rename = new RenameuserSQL(
 			$oldName, $newName, $authors['renamed']->getId(), $this->getTestSysop()->getUser(), [ 'reason' => 'test' ]
 		);
-		// renameUser() replaced rename() in 1.44
-		$this->assertTrue( method_exists( $rename, 'renameUser' ) ? $rename->renameUser()->isOK() : $rename->rename() );
+		$this->assertTrue( $rename->renameUser()->isOK() );
 		$this->resetServices();
 
 		[ $html ] = $this->executeSpecialPage(

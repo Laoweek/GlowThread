@@ -2,9 +2,9 @@
 
 namespace MediaWiki\Extension\GlowThread\Tests\Integration\Log;
 
-use DatabaseLogEntry;
 use MediaWiki\Context\RequestContext;
 use MediaWiki\Extension\GlowThread\Tests\Integration\Api\GlowThreadApiTestCase;
+use MediaWiki\Logging\DatabaseLogEntry;
 use MediaWiki\Permissions\Authority;
 use MediaWiki\RenameUser\RenameuserSQL;
 use MediaWiki\User\UserIdentity;
@@ -70,9 +70,7 @@ class LogAuthorRenameTest extends GlowThreadApiTestCase {
 		$rename = new RenameuserSQL(
 			$oldName, $newName, $author->getId(), $this->getTestSysop()->getUser(), [ 'reason' => 'vanish' ]
 		);
-		// renameUser() replaced rename() in 1.44
-		$done = method_exists( $rename, 'renameUser' ) ? $rename->renameUser()->isOK() : $rename->rename();
-		$this->assertTrue( $done );
+		$this->assertTrue( $rename->renameUser()->isOK() );
 		$this->resetServices();
 
 		// The entry names the account as it is called now

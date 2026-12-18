@@ -2,9 +2,6 @@
 
 namespace MediaWiki\Extension\GlowThread\Service;
 
-use DatabaseLogEntry;
-use LogEventsList;
-use LogPage;
 use MediaWiki\Api\ApiMessage;
 use MediaWiki\Deferred\DeferredUpdates;
 use MediaWiki\Extension\GlowThread\Cdn\CdnPurger;
@@ -19,6 +16,9 @@ use MediaWiki\Extension\GlowThread\Policy\WriteGuard;
 use MediaWiki\Extension\GlowThread\Store\PostStore;
 use MediaWiki\Extension\GlowThread\Store\ReportStore;
 use MediaWiki\Extension\GlowThread\Text\MentionResolver;
+use MediaWiki\Logging\DatabaseLogEntry;
+use MediaWiki\Logging\LogEventsList;
+use MediaWiki\Logging\LogPage;
 use MediaWiki\Permissions\Authority;
 use MediaWiki\User\ActorNormalization;
 use MediaWiki\User\ActorStore;

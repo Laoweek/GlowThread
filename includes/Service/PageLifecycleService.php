@@ -32,9 +32,9 @@ use Wikimedia\Rdbms\SelectQueryBuilder;
  * are read from the archive in the PageUndelete hook, before the archive rows are gone:
  * PageUndeleteComplete's $restoredPageIds cannot be used, because UndeletePage builds it from
  * archive rows that RevisionStore::newRevisionFromArchiveRow() has already rewritten to the new
- * page ID (1.43 and 1.46). Comments of an old page ID whose last deletion was a suppression are
- * moved only by an unsuppressing undeletion by a user with suppressrevision, otherwise they stay
- * detached, like the revisions that stay suppressed. (A page that gets its suppressed old ID back
+ * page ID. Comments of an old page ID whose last deletion was a suppression are moved only by an
+ * unsuppressing undeletion by a user with suppressrevision, otherwise they stay detached, like
+ * the revisions that stay suppressed. (A page that gets its suppressed old ID back
  * needs an unsuppressing undeletion anyway: core refuses it otherwise with undeleterevdel.)
  */
 class PageLifecycleService {

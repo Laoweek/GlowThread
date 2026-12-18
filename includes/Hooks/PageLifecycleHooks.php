@@ -2,13 +2,13 @@
 
 namespace MediaWiki\Extension\GlowThread\Hooks;
 
-use ManualLogEntry;
 use MediaWiki\Block\Block;
 use MediaWiki\Extension\GlowThread\Log\LogAuthorLookup;
 use MediaWiki\Extension\GlowThread\Log\ModerationLogger;
 use MediaWiki\Extension\GlowThread\Model\PageState;
 use MediaWiki\Extension\GlowThread\Service\PageLifecycleService;
 use MediaWiki\Hook\PageMoveCompleteHook;
+use MediaWiki\Logging\ManualLogEntry;
 use MediaWiki\Page\Hook\PageDeleteCompleteHook;
 use MediaWiki\Page\Hook\PageUndeleteCompleteHook;
 use MediaWiki\Page\Hook\PageUndeleteHook;
@@ -16,6 +16,8 @@ use MediaWiki\Page\ProperPageIdentity;
 use MediaWiki\Permissions\Authority;
 use MediaWiki\RenameUser\Hook\RenameUserCompleteHook;
 use MediaWiki\Revision\RevisionRecord;
+use MediaWiki\Specials\Hook\BlockIpCompleteHook;
+use MediaWiki\Specials\Hook\UnblockUserCompleteHook;
 use StatusValue;
 use Wikimedia\Rdbms\IConnectionProvider;
 
@@ -24,12 +26,11 @@ use Wikimedia\Rdbms\IConnectionProvider;
  * purges the page's cached lists. A hideuser block, placed, changed or lifted, purges the cached
  * lists of the user's pages.
  *
- * The block hooks (BlockIpComplete, UnblockUserComplete) moved namespace between 1.43 and 1.46,
- * so their interfaces are not implemented. HookContainer calls the methods by name. They run
- * only for blocks placed or lifted through BlockUser and UnblockUser (Special:Block, the API).
- * Core has no hook for blocks written straight to the block store, as CentralAuth's global
- * suppression does: those lists update within $wgGlowThreadCdnMaxAge (and within an hour in the
- * wiki's own cache of the lists, ListCache).
+ * The block hooks (BlockIpComplete, UnblockUserComplete) run only for blocks placed or lifted
+ * through BlockUser and UnblockUser (Special:Block, the API). Core has no hook for blocks written
+ * straight to the block store, as CentralAuth's global suppression does: those lists update
+ * within $wgGlowThreadCdnMaxAge (and within an hour in the wiki's own cache of the lists,
+ * ListCache).
  *
  * A rename purges the wiki's cache of the lists too: lists show current names.
  */
@@ -38,7 +39,9 @@ class PageLifecycleHooks implements
 	PageUndeleteHook,
 	PageUndeleteCompleteHook,
 	PageMoveCompleteHook,
-	RenameUserCompleteHook
+	RenameUserCompleteHook,
+	BlockIpCompleteHook,
+	UnblockUserCompleteHook
 {
 
 	/** Log subtype of the comment states an undeletion can carry over */

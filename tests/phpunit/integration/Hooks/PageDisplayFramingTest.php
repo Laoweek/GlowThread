@@ -2,10 +2,10 @@
 
 namespace MediaWiki\Extension\GlowThread\Tests\Integration\Hooks;
 
-use Article;
 use MediaWiki\Context\RequestContext;
 use MediaWiki\Extension\GlowThread\Tests\Integration\GlowThreadTestTrait;
 use MediaWiki\Output\OutputPage;
+use MediaWiki\Page\Article;
 use MediaWiki\Request\FauxRequest;
 use MediaWiki\Title\Title;
 use MediaWiki\User\User;

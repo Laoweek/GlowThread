@@ -2,12 +2,12 @@
 
 namespace MediaWiki\Extension\GlowThread\Tests\Integration\Log;
 
-use LogEntryBase;
 use MediaWiki\Deferred\DeferredUpdates;
 use MediaWiki\Extension\GlowThread\Log\LogAuthorLookup;
 use MediaWiki\Extension\GlowThread\Model\PostRecord;
 use MediaWiki\Extension\GlowThread\Tests\Integration\GlowThreadTestTrait;
 use MediaWiki\Extension\GlowThread\Tests\Integration\QueryCounterTrait;
+use MediaWiki\Logging\LogEntryBase;
 use MediaWiki\MediaWikiServices;
 use MediaWikiIntegrationTestCase;
 use Wikimedia\ScopedCallback;
@@ -56,8 +56,8 @@ class ModerationLoggerQueriesTest extends MediaWikiIntegrationTestCase {
 		// Publishing checks whether each comment was erased: the logger already had them
 		$this->assertSame( 0, $this->gtQueriesBy( $counts, 'PostStore::getByIds' ), $all );
 		// Nor is each of the 3 authors looked up by name for the hideuser check: they were read by
-		// actor ID. (MediaWiki 1.46 loads one other user by name.)
-		$this->assertLessThanOrEqual( 1, $this->gtQueriesBy( $counts, 'User::load' ), $all );
+		// actor ID
+		$this->assertSame( 0, $this->gtQueriesBy( $counts, 'User::load' ), $all );
 	}
 
 	/**
@@ -65,7 +65,7 @@ class ModerationLoggerQueriesTest extends MediaWikiIntegrationTestCase {
 	 * is the same as when LogAuthorLookup was not told about the logged comments: an author hidden
 	 * by a hideuser block stays hidden, other authors are named, and the author of a comment
 	 * erased in the same request is hidden wherever MediaWiki formats the entry after the erase
-	 * (1.43 to 1.45 format at publication, after the response; 1.46 when the entry is written).
+	 * (when the entry is written).
 	 */
 	public function testPublishedTextsAreUnchanged() {
 		$told = $this->publish( 'told' );

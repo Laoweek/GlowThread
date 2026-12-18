@@ -2,8 +2,8 @@
 
 namespace MediaWiki\Extension\GlowThread\Store;
 
-use MapCacheLRU;
 use MediaWiki\Extension\GlowThread\Model\PageState;
+use Wikimedia\ObjectCache\MapCacheLRU;
 use Wikimedia\ObjectCache\WANObjectCache;
 use Wikimedia\Rdbms\IConnectionProvider;
 use Wikimedia\Rdbms\IDatabase;
@@ -77,8 +77,7 @@ class PageStateStore {
 			$state = $this->wanCache->getWithSetCallback(
 				$this->getCacheKey( $pageId ),
 				WANObjectCache::TTL_DAY,
-				function ( $old, &$ttl, array &$setOpts ) use ( $pageId ) {
-					$setOpts += CacheSetOptions::forRead( $this->dbProvider->getReplicaDatabase() );
+				function () use ( $pageId ) {
 					return $this->get( $pageId )['state'];
 				}
 			);
@@ -111,8 +110,7 @@ class PageStateStore {
 		return $this->wanCache->getWithSetCallback(
 			self::makeViewKey( $this->wanCache, $pageId ),
 			WANObjectCache::TTL_HOUR,
-			function ( $old, &$ttl, array &$setOpts ) use ( $pageId ) {
-				$setOpts += CacheSetOptions::forRead( $this->dbProvider->getReplicaDatabase() );
+			function () use ( $pageId ) {
 				$row = $this->get( $pageId );
 				return [ 'state' => $row['state'], 'seq' => $row['seq'] ];
 			}

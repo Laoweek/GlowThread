@@ -2,7 +2,6 @@
 
 namespace MediaWiki\Extension\GlowThread\Log;
 
-use MapCacheLRU;
 use MediaWiki\Context\RequestContext;
 use MediaWiki\Extension\GlowThread\Model\PostRecord;
 use MediaWiki\Extension\GlowThread\Store\PostStore;
@@ -12,6 +11,7 @@ use MediaWiki\User\User;
 use MediaWiki\User\UserFactory;
 use MediaWiki\User\UserIdentity;
 use MediaWiki\User\UserIdentityValue;
+use Wikimedia\ObjectCache\MapCacheLRU;
 use Wikimedia\Rdbms\IDBAccessObject;
 
 /**

@@ -49,7 +49,7 @@ class ReadQueryCountTest extends MediaWikiIntegrationTestCase {
 		ConvertibleTimestamp::setFakeTime( fn () => (int)$this->now );
 		$wanCache = new WANObjectCache( [ 'cache' => new HashBagOStuff() ] );
 		$wanCache->setMockTime( $this->now );
-		$this->setService( 'MainWANObjectCache', $wanCache );
+		$this->setService( 'WANObjectCache', $wanCache );
 		// The check key of all pages exists on a running wiki: one made later counts as purged then
 		$this->getServiceContainer()->get( 'GlowThread.ListCache' )->touchAll();
 	}
@@ -97,7 +97,7 @@ class ReadQueryCountTest extends MediaWikiIntegrationTestCase {
 			public array $callers = [];
 
 			/** @inheritDoc */
-			public function log( $level, $message, array $context = [] ) {
+			public function log( $level, $message, array $context = [] ): void {
 				$method = $context['method'] ?? '';
 				if ( ( $context['db_log_category'] ?? '' ) === 'query'
 					&& str_starts_with( $method, 'MediaWiki\Extension\GlowThread\\' )

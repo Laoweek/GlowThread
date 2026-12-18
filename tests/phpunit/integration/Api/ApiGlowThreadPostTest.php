@@ -300,8 +300,7 @@ class ApiGlowThreadPostTest extends GlowThreadApiTestCase {
 
 	/**
 	 * The gate reads the account's age from UserRegistrationLookup (User::getRegistration() is
-	 * deprecated since 1.45). On 1.43 that method does not ask the lookup, so this fails there
-	 * when the gate calls it.
+	 * deprecated since 1.45).
 	 */
 	public function testNewAccountGateUsesUserRegistrationLookup() {
 		$this->overrideConfigValues( [

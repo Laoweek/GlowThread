@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Runs GlowThread's PHP checks in a throwaway MediaWiki container per version (default 1.43,
-# the oldest supported release, and 1.46): php -l, extension.json validation, PHPUnit unit and
+# Runs GlowThread's PHP checks in a throwaway MediaWiki container per version (default 1.47,
+# the only supported release): php -l, extension.json validation, PHPUnit unit and
 # integration tests (integration tests on a SQLite wiki installed in the container) and phpcs
 # with the MediaWiki coding standard. Prints a summary and removes the containers. Needs Docker
 # (Colima). Takes a few minutes per version, mostly installing MediaWiki's dev dependencies.
 #
-#   scripts/php-test.sh              MediaWiki 1.43 and 1.46 (images mediawiki:1.43, mediawiki:1.46)
-#   scripts/php-test.sh 1.45         any other versions, by image tag
+#   scripts/php-test.sh              MediaWiki 1.47 (image mediawiki:1.47)
+#   scripts/php-test.sh 1.47.1       any other versions, by image tag
 #
 # Environment:
 #   GLOWTHREAD_TEST_EXTENSIONS  extensions loaded with GlowThread (default "Echo CheckUser").
@@ -21,7 +21,7 @@ set -euo pipefail
 ROOT="$(cd "${GLOWTHREAD_SRC:-$(dirname "$0")/..}" && pwd)"
 EXT="GlowThread"
 DEPS="${GLOWTHREAD_TEST_EXTENSIONS-Echo CheckUser}"
-if [ $# -gt 0 ]; then VERSIONS=("$@"); else VERSIONS=(1.43 1.46); fi
+if [ $# -gt 0 ]; then VERSIONS=("$@"); else VERSIONS=(1.47); fi
 # Composer downloads are cached between runs in this Docker volume (delete it to clear the cache).
 CACHE_VOLUME="glowthread-php-test-composer-cache"
 
@@ -113,10 +113,9 @@ for version in "${VERSIONS[@]}"; do
 		fi
 		echo "$composer_sha256  $phar" | sha256sum -c --quiet -
 		install -m 755 "$phar" /usr/local/bin/composer
-		# MediaWiki 1.46 replaced phpunit.xml.dist with phpunit.xml.template (and a generator).
-		phpunit_config=phpunit.xml.dist
-		if [ -f tests/phpunit/generatePHPUnitConfig.php ]; then phpunit_config=phpunit.xml.template; fi
-		# A git checkout of core (a master image) has it already, and 1.47.0-alpha has no tag
+		# Core generates the PHPUnit configuration from this template. A git checkout of core (a
+		# master image) has it already.
+		phpunit_config=phpunit.xml.template
 		if [ ! -f "$phpunit_config" ]; then
 			curl -fsSL --retry 4 --retry-all-errors "https://raw.githubusercontent.com/wikimedia/mediawiki/$version/$phpunit_config" -o "$phpunit_config"
 		fi

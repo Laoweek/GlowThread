@@ -11,10 +11,7 @@ use MediaWiki\MainConfigNames;
 use MediaWiki\Permissions\Authority;
 use MediaWiki\Permissions\Hook\UserGetRightsHook;
 use MediaWiki\SpecialPage\Hook\ChangesListSpecialPageQueryHook;
-use MediaWiki\User\UserIdentity;
-use MediaWiki\Watchlist\WatchedItemQueryServiceExtension;
 use Wikimedia\Rdbms\IConnectionProvider;
-use Wikimedia\Rdbms\IReadableDatabase;
 
 /**
  * Who sees GlowThread's log entries (the glowthread type, and FlowThread's comments type while
@@ -28,15 +25,11 @@ use Wikimedia\Rdbms\IReadableDatabase;
  * setting was turned off (and FlowThread's) out of Special:RecentChanges,
  * Special:RecentChangesLinked, Special:Watchlist, list=recentchanges and list=watchlist for users
  * without the right, because core does not check log restrictions there.
- *
- * The watchlist service hook is registered without its interface, whose namespace moved between
- * MediaWiki 1.43 and 1.46.
  */
 class LogVisibilityHooks implements
 	UserGetRightsHook,
 	ChangesListSpecialPageQueryHook,
-	ApiQueryBaseBeforeQueryHook,
-	WatchedItemQueryServiceExtension
+	ApiQueryBaseBeforeQueryHook
 {
 
 	public const VIEW_RIGHT = 'glowthread-viewlog';
@@ -75,31 +68,6 @@ class LogVisibilityHooks implements
 		if ( $module instanceof ApiQueryBase && in_array( $module->getModuleName(), self::API_MODULES, true ) ) {
 			$this->hideRows( $module->getAuthority(), $conds );
 		}
-	}
-
-	/**
-	 * WatchedItemQueryServiceExtensions: list=watchlist on MediaWiki 1.43 queries through this service.
-	 *
-	 * @param WatchedItemQueryServiceExtension[] &$extensions
-	 * @param mixed $watchedItemQueryService
-	 */
-	public function onWatchedItemQueryServiceExtensions( &$extensions, $watchedItemQueryService ): void {
-		$extensions[] = $this;
-	}
-
-	/** @inheritDoc */
-	public function modifyWatchedItemsWithRCInfoQuery( UserIdentity $user, array $options,
-		IReadableDatabase $db, array &$tables, array &$fields, array &$conds, array &$dbOptions,
-		array &$joinConds
-	) {
-		// The viewer, who may read someone else's watchlist with its token
-		$this->hideRows( RequestContext::getMain()->getAuthority(), $conds );
-	}
-
-	/** @inheritDoc */
-	public function modifyWatchedItemsWithRCInfo( UserIdentity $user, array $options, IReadableDatabase $db,
-		array &$items, $res, &$startFrom
-	) {
 	}
 
 	private function hideRows( Authority $viewer, array &$conds ): void {

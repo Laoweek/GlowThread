@@ -134,7 +134,7 @@ class NotificationHooksTest extends MediaWikiUnitTestCase {
 		$this->assertCount( 3, $this->events );
 		foreach ( $this->events as $info ) {
 			array_walk_recursive( $info['extra'], function ( $value ) {
-				$this->assertTrue( is_int( $value ) || is_string( $value ), 'Echo 1.46 stores extra as JSON' );
+				$this->assertTrue( is_int( $value ) || is_string( $value ), 'Echo stores extra as JSON' );
 			} );
 			$this->assertSame( $info['extra'], json_decode( json_encode( $info['extra'] ), true ) );
 		}

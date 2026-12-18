@@ -15,6 +15,7 @@ use MediaWiki\Extension\GlowThread\Rest\SettingsHandler;
 use MediaWiki\Extension\GlowThread\Rest\ThreadHandler;
 use MediaWiki\Extension\GlowThread\Rest\UserHistoryHandler;
 use MediaWiki\Extension\GlowThread\Tests\Integration\GlowThreadTestTrait;
+use MediaWiki\Logging\ManualLogEntry;
 use MediaWiki\MainConfigNames;
 use MediaWiki\Permissions\Authority;
 use MediaWiki\Rest\Handler;
@@ -510,7 +511,7 @@ class OtherHandlersTest extends MediaWikiIntegrationTestCase {
 		$page = $this->gtPage();
 		$sysop = $this->getTestSysop()->getUser();
 		$this->gtSetPageState( $page, 'locked' );
-		$legacy = new \ManualLogEntry( 'comments', 'disable' );
+		$legacy = new ManualLogEntry( 'comments', 'disable' );
 		$legacy->setPerformer( $sysop );
 		$legacy->setTarget( $page );
 		$legacy->insert();
@@ -532,7 +533,7 @@ class OtherHandlersTest extends MediaWikiIntegrationTestCase {
 	 */
 	public function testIpHistoryLeavesOutAutoblocks() {
 		$services = $this->getServiceContainer();
-		// IP actors exist only while temporary accounts are off (the 1.46 installer turns them on)
+		// IP actors exist only while temporary accounts are off (the installer turns them on)
 		$tempUsers = $services->getMainConfig()->get( MainConfigNames::AutoCreateTempUser );
 		$this->overrideConfigValue(
 			MainConfigNames::AutoCreateTempUser, [ 'enabled' => false, 'known' => false ] + $tempUsers
@@ -560,7 +561,7 @@ class OtherHandlersTest extends MediaWikiIntegrationTestCase {
 
 	/**
 	 * The registration date comes from UserRegistrationLookup (User::getRegistration() is
-	 * deprecated since 1.45). On 1.43 that method does not ask the lookup.
+	 * deprecated since 1.45).
 	 */
 	public function testUserHistoryRegistrationUsesUserRegistrationLookup() {
 		$lookup = $this->createMock( UserRegistrationLookup::class );

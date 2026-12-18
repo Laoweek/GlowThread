@@ -48,9 +48,8 @@ return [
 		return new CdnPurger(
 			$services->get( 'GlowThread.Config' ),
 			$services->getUrlUtils(),
-			// The service was renamed in 1.46; the getter works on every version.
-			$services->getHtmlCacheUpdater(),
-			$services->getMainWANObjectCache(),
+			$services->getHTMLCacheUpdater(),
+			$services->getWANObjectCache(),
 			$services->get( 'GlowThread.ListCache' )
 		);
 	},
@@ -95,11 +94,10 @@ return [
 	},
 	'GlowThread.ListCache' => static function ( MediaWikiServices $services ): ListCache {
 		return new ListCache(
-			$services->getMainWANObjectCache(),
+			$services->getWANObjectCache(),
 			$services->getConnectionProvider(),
 			$services->get( 'GlowThread.Config' ),
 			$services->getChronologyProtector(),
-			$services->getDBLoadBalancer(),
 			$services->getLocalServerObjectCache()
 		);
 	},
@@ -151,7 +149,7 @@ return [
 			$services->getNamespaceInfo(),
 			$services->getTitleFactory(),
 			$services->getPageStore(),
-			$services->getMainWANObjectCache()
+			$services->getWANObjectCache()
 		);
 	},
 	'GlowThread.PageLifecycleService' => static function ( MediaWikiServices $services ): PageLifecycleService {
@@ -177,7 +175,7 @@ return [
 		);
 	},
 	'GlowThread.PageStateStore' => static function ( MediaWikiServices $services ): PageStateStore {
-		return new PageStateStore( $services->getConnectionProvider(), $services->getMainWANObjectCache() );
+		return new PageStateStore( $services->getConnectionProvider(), $services->getWANObjectCache() );
 	},
 	'GlowThread.PostingService' => static function ( MediaWikiServices $services ): PostingService {
 		return new PostingService(
@@ -244,7 +242,7 @@ return [
 	'GlowThread.SettingsStore' => static function ( MediaWikiServices $services ): SettingsStore {
 		return new SettingsStore(
 			$services->getConnectionProvider(),
-			$services->getMainWANObjectCache(),
+			$services->getWANObjectCache(),
 			$services->get( 'GlowThread.ListCache' )
 		);
 	},
@@ -261,7 +259,7 @@ return [
 		return new WordFilter(
 			$services->getPageStore(),
 			$services->getRevisionLookup(),
-			$services->getMainWANObjectCache()
+			$services->getWANObjectCache()
 		);
 	},
 	'GlowThread.WriteGuard' => static function ( MediaWikiServices $services ): WriteGuard {

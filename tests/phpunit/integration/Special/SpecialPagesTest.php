@@ -3,6 +3,7 @@
 namespace MediaWiki\Extension\GlowThread\Tests\Integration\Special;
 
 use MediaWiki\Context\RequestContext;
+use MediaWiki\Exception\PermissionsError;
 use MediaWiki\Extension\GlowThread\Compat\CompatHooks;
 use MediaWiki\Extension\GlowThread\Special\SpecialFlowThreadManage;
 use MediaWiki\Extension\GlowThread\Special\SpecialGlowThread;
@@ -11,7 +12,6 @@ use MediaWiki\Extension\GlowThread\Tests\Integration\GlowThreadTestTrait;
 use MediaWiki\Registration\ExtensionRegistry;
 use MediaWiki\Request\FauxRequest;
 use MediaWiki\SpecialPage\SpecialPage;
-use PermissionsError;
 use SpecialPageTestBase;
 use Wikimedia\TestingAccessWrapper;
 

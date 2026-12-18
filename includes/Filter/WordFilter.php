@@ -168,7 +168,7 @@ class WordFilter {
 			if ( !$revision ) {
 				$this->rulesText = '';
 			} elseif ( $revision->getId() ) {
-				$wanCache = $this->wanCache ?? MediaWikiServices::getInstance()->getMainWANObjectCache();
+				$wanCache = $this->wanCache ?? MediaWikiServices::getInstance()->getWANObjectCache();
 				$this->rulesText = $wanCache->getWithSetCallback(
 					$wanCache->makeKey( 'glowthread-filter-rules', $revision->getId() ),
 					WANObjectCache::TTL_DAY,

@@ -4,12 +4,10 @@ namespace MediaWiki\Extension\GlowThread\Query;
 
 use MediaWiki\Deferred\DeferredUpdates;
 use MediaWiki\Extension\GlowThread\GlowThreadConfig;
-use MediaWiki\Extension\GlowThread\Store\CacheSetOptions;
 use Wikimedia\ObjectCache\BagOStuff;
 use Wikimedia\ObjectCache\WANObjectCache;
 use Wikimedia\Rdbms\ChronologyProtector;
 use Wikimedia\Rdbms\IConnectionProvider;
-use Wikimedia\Rdbms\ILoadBalancer;
 use Wikimedia\Timestamp\ConvertibleTimestamp;
 
 /**
@@ -82,7 +80,6 @@ class ListCache {
 	 * @param IConnectionProvider $dbProvider
 	 * @param GlowThreadConfig|null $config Null when only touching keys
 	 * @param ChronologyProtector|null $chronologyProtector
-	 * @param ILoadBalancer|null $loadBalancer The main load balancer, for $chronologyProtector
 	 * @param BagOStuff|null $srvCache The web server's own cache, which remembers the hold-off of
 	 *   the purges it saw
 	 */
@@ -91,7 +88,6 @@ class ListCache {
 		private readonly IConnectionProvider $dbProvider,
 		private readonly ?GlowThreadConfig $config = null,
 		private readonly ?ChronologyProtector $chronologyProtector = null,
-		private readonly ?ILoadBalancer $loadBalancer = null,
 		private readonly ?BagOStuff $srvCache = null
 	) {
 	}
@@ -180,30 +176,30 @@ class ListCache {
 	}
 
 	/**
-	 * Store a value after the response is sent. Its set options come from before its reads, so
-	 * the cache knows how old the data may be. Not when it may be older than MAX_LAG, which the
-	 * cache would store for a short time instead: then it is not even made, and $failNote notes
-	 * that reading it is useless for a while.
+	 * Store a value after the response is sent. Not when its data may be older than MAX_LAG, by
+	 * the replica's lag from before its reads: then it is not even made, and $failNote notes that
+	 * reading it is useless for a while.
 	 *
 	 * @param string $key
 	 * @param callable $make Returns the value, after the response
 	 * @param int $ttl
-	 * @param array|null $setOpts From CacheSetOptions, null for reads that $make makes
+	 * @param array|null $lagStatus The replica's getSessionLagStatus() from before the reads, null
+	 *   for reads that $make makes
 	 * @param bool $creating Whether the cache had no value at all: added in one write, without
 	 *   reading the old one as replacing it takes
 	 * @param string|null $failNote
 	 * @param string|null $clearNote A note that the stored value ends
 	 */
 	private function store(
-		string $key, callable $make, int $ttl, ?array $setOpts, bool $creating, ?string $failNote,
+		string $key, callable $make, int $ttl, ?array $lagStatus, bool $creating, ?string $failNote,
 		?string $clearNote = null
 	): void {
 		DeferredUpdates::addCallableUpdate(
-			function () use ( $key, $make, $ttl, $setOpts, $creating, $failNote, $clearNote ) {
-				$setOpts ??= CacheSetOptions::forRead( $this->dbProvider->getReplicaDatabase() );
-				$recent = static function () use ( $setOpts ): bool {
-					$lag = $setOpts['lag'] ?? 0;
-					$age = microtime( true ) - ( $setOpts['since'] ?? microtime( true ) );
+			function () use ( $key, $make, $ttl, $lagStatus, $creating, $failNote, $clearNote ) {
+				$lagStatus ??= $this->dbProvider->getReplicaDatabase()->getSessionLagStatus();
+				$recent = static function () use ( $lagStatus ): bool {
+					$lag = $lagStatus['lag'];
+					$age = microtime( true ) - $lagStatus['since'];
 					return $lag !== false && $lag + $age <= self::MAX_LAG;
 				};
 				if ( !$recent() ) {
@@ -215,7 +211,7 @@ class ListCache {
 					$this->note( $failNote, ConvertibleTimestamp::time() + self::NOTE_TTL );
 					return;
 				}
-				$this->wanCache->set( $key, $value, $ttl, [ 'creating' => $creating ] + $setOpts );
+				$this->wanCache->set( $key, $value, $ttl, [ 'creating' => $creating ] );
 				if ( $clearNote !== null ) {
 					$this->srvCache->delete( $clearNote );
 				}
@@ -268,11 +264,10 @@ class ListCache {
 	 * them, so the list is read from the database as it always was.
 	 */
 	public function mayUse(): bool {
-		if ( !$this->chronologyProtector || !$this->loadBalancer ) {
+		if ( !$this->chronologyProtector ) {
 			return true;
 		}
-		// MediaWiki 1.43 takes the load balancer, later versions take no argument
-		return !$this->chronologyProtector->getTouched( $this->loadBalancer );
+		return !$this->chronologyProtector->getTouched();
 	}
 
 	/**
@@ -314,10 +309,10 @@ class ListCache {
 		}
 		// Computed from the database as before, or from a summary already up to date: making one
 		// here would cost more than the list. During the hold-off nothing is up to date, so the
-		// summary, large on a large page, is not even read then. The set options only for a list
-		// that will be stored: they may cost a replication lag query.
+		// summary, large on a large page, is not even read then. The lag only for a list that will
+		// be stored: it may cost a replication lag query.
 		$summary = $writable ? $this->readSummary( $pageId, false, null ) : null;
-		$setOpts = $writable ? CacheSetOptions::forRead( $this->dbProvider->getReplicaDatabase() ) : null;
+		$lagStatus = $writable ? $this->dbProvider->getReplicaDatabase()->getSessionLagStatus() : null;
 		$this->anonymous = [ $pageId, $summary ];
 		try {
 			[ $data, $facts ] = $compute( $writable );
@@ -340,7 +335,7 @@ class ListCache {
 					'missing' => $facts['missing'],
 				] ];
 				$ttl = min( self::TTL, $facts['until'] - $now );
-				$this->store( $key, static fn () => $stored, $ttl, $setOpts, isset( $absent[$key] ), $unstorable );
+				$this->store( $key, static fn () => $stored, $ttl, $lagStatus, isset( $absent[$key] ), $unstorable );
 			} else {
 				$this->note( $unstorable, min(
 					$now + self::NOTE_TTL,
@@ -403,8 +398,8 @@ class ListCache {
 			return true;
 		}
 		$db = $this->dbProvider->getReplicaDatabase();
-		// As HideUserUtils: a block with bl_deleted on the account. With LIMIT 1, as later versions
-		// of MediaWiki have it: an account can have more than one such block.
+		// As HideUserUtils: a block with bl_deleted on the account, with LIMIT 1 because an account
+		// can have more than one such block.
 		$hiddenSql = $db->newSelectQueryBuilder()
 			->select( '1' )
 			->from( 'block_target', 'gt_hu_target' )

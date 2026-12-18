@@ -45,10 +45,8 @@ class SettingsStore {
 		return $this->wanCache->getWithSetCallback(
 			$this->getCacheKey(),
 			WANObjectCache::TTL_DAY,
-			function ( $old, &$ttl, array &$setOpts ) {
-				$db = $this->dbProvider->getReplicaDatabase();
-				$setOpts += CacheSetOptions::forRead( $db );
-				return $this->load( $db );
+			function () {
+				return $this->load( $this->dbProvider->getReplicaDatabase() );
 			}
 		);
 	}

@@ -2,9 +2,9 @@
 
 namespace MediaWiki\Extension\GlowThread\Store;
 
-use MapCacheLRU;
 use MediaWiki\Extension\GlowThread\Model\PostRecord;
 use MediaWiki\Extension\GlowThread\Model\PostStatus;
+use Wikimedia\ObjectCache\MapCacheLRU;
 use Wikimedia\Rdbms\IConnectionProvider;
 use Wikimedia\Rdbms\IDatabase;
 use Wikimedia\Rdbms\ILBFactory;

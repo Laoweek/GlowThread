@@ -2,10 +2,10 @@
 
 namespace MediaWiki\Extension\GlowThread\Tests\Integration\CheckUser;
 
-use ManualLogEntry;
 use MediaWiki\Context\RequestContext;
 use MediaWiki\Deferred\DeferredUpdates;
 use MediaWiki\Extension\GlowThread\Tests\Integration\GlowThreadTestTrait;
+use MediaWiki\Logging\ManualLogEntry;
 use MediaWiki\Request\FauxRequest;
 use MediaWiki\Title\Title;
 use MediaWikiIntegrationTestCase;

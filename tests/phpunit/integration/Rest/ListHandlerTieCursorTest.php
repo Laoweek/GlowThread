@@ -57,7 +57,7 @@ class ListHandlerTieCursorTest extends MediaWikiIntegrationTestCase {
 		$this->cacheNow = $this->second + 0.5;
 		$wanCache = new WANObjectCache( [ 'cache' => new HashBagOStuff() ] );
 		$wanCache->setMockTime( $this->cacheNow );
-		$this->setService( 'MainWANObjectCache', $wanCache );
+		$this->setService( 'WANObjectCache', $wanCache );
 		// The check key of all pages exists on a running wiki: one made later counts as purged then
 		$this->getServiceContainer()->get( 'GlowThread.ListCache' )->touchAll();
 	}

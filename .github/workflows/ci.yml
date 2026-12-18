@@ -23,8 +23,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 1.43 is the LTS release (the dev stack runs it). 1.46 is the newest release.
-        mediawiki: ['1.43', '1.46']
+        # GlowThread supports MediaWiki 1.47 only (extension.json requires >= 1.47).
+        mediawiki: ['1.47']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -9,7 +9,7 @@
 	"license-name": "MIT",
 	"type": "other",
 	"requires": {
-		"MediaWiki": ">= 1.43"
+		"MediaWiki": ">= 1.47"
 	},
 	"AutoloadNamespaces": {
 		"MediaWiki\\Extension\\GlowThread\\": "includes/"
@@ -433,7 +433,6 @@
 		"UserGetRights": "logVisibility",
 		"ChangesListSpecialPageQuery": "logVisibility",
 		"ApiQueryBaseBeforeQuery": "logVisibility",
-		"WatchedItemQueryServiceExtensions": "logVisibility",
 		"BeforeCreateEchoEvent": "echoSetup",
 		"EchoGetBundleRules": "echoSetup",
 		"ApiMain::moduleManager": "compat",

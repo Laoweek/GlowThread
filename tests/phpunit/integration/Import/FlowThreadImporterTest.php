@@ -2,7 +2,6 @@
 
 namespace MediaWiki\Extension\GlowThread\Tests\Integration\Import;
 
-use ManualLogEntry;
 use MediaWiki\Deferred\DeferredUpdates;
 use MediaWiki\Extension\GlowThread\Import\FlowThreadImporter;
 use MediaWiki\Extension\GlowThread\Import\ImportOptions;
@@ -17,6 +16,8 @@ use MediaWiki\Extension\GlowThread\Model\PageState;
 use MediaWiki\Extension\GlowThread\Model\PostStatus;
 use MediaWiki\Extension\GlowThread\Tests\Integration\GlowThreadTestTrait;
 use MediaWiki\Extension\GlowThread\Text\TextProcessor;
+use MediaWiki\Logging\LogEntryBase;
+use MediaWiki\Logging\ManualLogEntry;
 use MediaWiki\MainConfigNames;
 use MediaWiki\Title\Title;
 use MediaWiki\User\User;
@@ -56,7 +57,7 @@ class FlowThreadImporterTest extends MediaWikiIntegrationTestCase {
 		if ( !in_array( $db->getType(), [ 'mysql', 'sqlite' ], true ) ) {
 			$this->markTestSkipped( 'FlowThread only ever ran on MySQL and SQLite' );
 		}
-		// IP actors exist only while temporary accounts are off (the 1.46 installer turns them on)
+		// IP actors exist only while temporary accounts are off (the installer turns them on)
 		$this->setTemporaryAccounts( false );
 		$this->createLegacyTables();
 		$this->pageA = $this->getExistingTestPage( Title::newFromText( 'GlowThread import A' ) )->getId();
@@ -981,7 +982,7 @@ class FlowThreadImporterTest extends MediaWikiIntegrationTestCase {
 		$row = $this->getDb()->newSelectQueryBuilder()->select( 'log_params' )->from( 'logging' )
 			->where( [ 'log_type' => ModerationLogger::TYPE, 'log_action' => 'import' ] )->caller( __METHOD__ )
 			->fetchRow();
-		$params = \LogEntryBase::extractParams( $row->log_params );
+		$params = LogEntryBase::extractParams( $row->log_params );
 		$this->assertSame( 6, $params['4::count'], 'All imported comments' );
 		$this->assertSame( 'deleted', json_decode( $params['5::options'], true )['hidden'] );
 	}
@@ -1013,7 +1014,7 @@ class FlowThreadImporterTest extends MediaWikiIntegrationTestCase {
 		$now = microtime( true ) - 3600;
 		$wanCache = new WANObjectCache( [ 'cache' => new HashBagOStuff() ] );
 		$wanCache->setMockTime( $now );
-		$this->setService( 'MainWANObjectCache', $wanCache );
+		$this->setService( 'WANObjectCache', $wanCache );
 		// The check key of all pages exists on a running wiki: one made later counts as purged then
 		$this->getServiceContainer()->get( 'GlowThread.ListCache' )->touchAll();
 		$computed = 0;

@@ -47,7 +47,7 @@ class TiedScoresTest extends MediaWikiIntegrationTestCase {
 		ConvertibleTimestamp::setFakeTime( fn () => (int)$this->now );
 		$wanCache = new WANObjectCache( [ 'cache' => new HashBagOStuff() ] );
 		$wanCache->setMockTime( $this->now );
-		$this->setService( 'MainWANObjectCache', $wanCache );
+		$this->setService( 'WANObjectCache', $wanCache );
 		// The check key of all pages exists on a running wiki: one made later counts as purged then
 		$this->getServiceContainer()->get( 'GlowThread.ListCache' )->touchAll();
 	}

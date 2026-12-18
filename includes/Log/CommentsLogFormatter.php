@@ -2,10 +2,10 @@
 
 namespace MediaWiki\Extension\GlowThread\Log;
 
-use DatabaseLogEntry;
-use LogEntry;
-use LogFormatter;
 use MediaWiki\Extension\GlowThread\Special\SpecialGlowThreadLink;
+use MediaWiki\Logging\DatabaseLogEntry;
+use MediaWiki\Logging\LogEntry;
+use MediaWiki\Logging\LogFormatter;
 use MediaWiki\Message\Message;
 use MediaWiki\SpecialPage\SpecialPage;
 use MediaWiki\Title\Title;

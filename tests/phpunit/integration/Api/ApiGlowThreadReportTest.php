@@ -2,7 +2,6 @@
 
 namespace MediaWiki\Extension\GlowThread\Tests\Integration\Api;
 
-use DatabaseLogEntry;
 use MediaWiki\Block\Restriction\NamespaceRestriction;
 use MediaWiki\Context\RequestContext;
 use MediaWiki\Deferred\DeferredUpdates;
@@ -10,6 +9,7 @@ use MediaWiki\Extension\GlowThread\Log\ModerationLogger;
 use MediaWiki\Extension\GlowThread\Model\PostStatus;
 use MediaWiki\Extension\GlowThread\Model\ReportReason;
 use MediaWiki\Extension\GlowThread\Tests\Integration\ReporterTestTrait;
+use MediaWiki\Logging\DatabaseLogEntry;
 use Wikimedia\Timestamp\ConvertibleTimestamp;
 
 /**

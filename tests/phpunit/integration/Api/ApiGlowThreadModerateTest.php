@@ -2,12 +2,13 @@
 
 namespace MediaWiki\Extension\GlowThread\Tests\Integration\Api;
 
-use DatabaseLogEntry;
-use LogPage;
 use MediaWiki\Context\RequestContext;
 use MediaWiki\Deferred\DeferredUpdates;
 use MediaWiki\Extension\GlowThread\Model\PostStatus;
 use MediaWiki\Extension\GlowThread\Tests\Integration\ReporterTestTrait;
+use MediaWiki\Logging\DatabaseLogEntry;
+use MediaWiki\Logging\LogPage;
+use MediaWiki\Logging\ManualLogEntry;
 use MediaWiki\MainConfigNames;
 use Psr\Log\LoggerInterface;
 use Wikimedia\Timestamp\ConvertibleTimestamp;
@@ -164,7 +165,7 @@ class ApiGlowThreadModerateTest extends GlowThreadApiTestCase {
 		$this->moderate( $this->moderator(), 'erase', [ $post->getId() ] );
 		$deleteLogId = (int)$this->gtLogRows( 'glowthread', 'delete' )[0]->log_id;
 
-		$entry = \DatabaseLogEntry::newFromId( $deleteLogId, $this->getDb() );
+		$entry = DatabaseLogEntry::newFromId( $deleteLogId, $this->getDb() );
 		$formatterFactory = $this->getServiceContainer()->getLogFormatterFactory();
 
 		$context = new RequestContext();
@@ -461,7 +462,7 @@ class ApiGlowThreadModerateTest extends GlowThreadApiTestCase {
 			->where( [ 'log_id' => $logId ] )->caller( __METHOD__ )->execute();
 		$this->assertSame( 'cannotundo', $this->undo( $deleted['results'] )['results'][0]['code'] );
 		// A FlowThread entry names no GlowThread comment
-		$legacy = new \ManualLogEntry( 'comments', 'delete' );
+		$legacy = new ManualLogEntry( 'comments', 'delete' );
 		$legacy->setPerformer( $this->moderator() );
 		$legacy->setTarget( \MediaWiki\Title\Title::newFromPageIdentity( $page ) );
 		$legacy->setParameters( [ '4::username' => 'Somebody' ] );

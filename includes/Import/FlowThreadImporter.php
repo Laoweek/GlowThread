@@ -2,8 +2,6 @@
 
 namespace MediaWiki\Extension\GlowThread\Import;
 
-use LogEntryBase;
-use ManualLogEntry;
 use MediaWiki\Extension\GlowThread\Log\LegacyLogType;
 use MediaWiki\Extension\GlowThread\Log\ModerationLogger;
 use MediaWiki\Extension\GlowThread\Model\HoldReason;
@@ -14,6 +12,8 @@ use MediaWiki\Extension\GlowThread\Query\ListCache;
 use MediaWiki\Extension\GlowThread\Store\PageStateStore;
 use MediaWiki\Extension\GlowThread\Store\PostStore;
 use MediaWiki\Extension\GlowThread\Text\TextProcessor;
+use MediaWiki\Logging\LogEntryBase;
+use MediaWiki\Logging\ManualLogEntry;
 use MediaWiki\MediaWikiServices;
 use MediaWiki\SpecialPage\SpecialPage;
 use MediaWiki\User\ActorNormalization;

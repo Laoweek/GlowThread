@@ -2,12 +2,12 @@
 
 namespace MediaWiki\Extension\GlowThread\Tests\Integration\Log;
 
-use ManualLogEntry;
 use MediaWiki\Extension\GlowThread\Tests\Integration\GlowThreadTestTrait;
+use MediaWiki\Logging\ManualLogEntry;
 use MediaWiki\Permissions\Authority;
+use MediaWiki\RecentChanges\RecentChangeFactory;
 use MediaWiki\Tests\Api\ApiTestCase;
 use MediaWiki\Title\Title;
-use RecentChange;
 
 /**
  * With $wgGlowThreadLegacyCompat off (the default, and the setting of these tests), FlowThread's
@@ -44,7 +44,9 @@ class LegacyLogHiddenTest extends ApiTestCase {
 		$entry->setTarget( Title::newFromText( 'GlowThread legacy log page' ) );
 		$entry->setParameters( [ '4::username' => $hidden->getName() ] );
 		$logId = $entry->insert();
-		$entry->getRecentChange( $logId )->save( RecentChange::SEND_NONE );
+		$this->getServiceContainer()->getRecentChangeFactory()->insertRecentChange(
+			$entry->getRecentChange( $logId ), RecentChangeFactory::SEND_NONE
+		);
 
 		$viewers = [
 			'anonymous' => $this->getServiceContainer()->getUserFactory()->newAnonymous( '127.0.0.1' ),

@@ -2,14 +2,15 @@
 
 namespace MediaWiki\Extension\GlowThread\CheckUser;
 
-use ManualLogEntry;
 use MediaWiki\Extension\GlowThread\Hook\GlowThreadPostSavedHook;
 use MediaWiki\Extension\GlowThread\Hook\GlowThreadReportFiledHook;
 use MediaWiki\Extension\GlowThread\Log\ModerationLogger;
 use MediaWiki\Extension\GlowThread\Log\SoftwareLogEntry;
 use MediaWiki\Extension\GlowThread\Model\PostRecord;
+use MediaWiki\Logging\ManualLogEntry;
 use MediaWiki\MediaWikiServices;
 use MediaWiki\Page\ProperPageIdentity;
+use MediaWiki\RecentChanges\RecentChange;
 use MediaWiki\Registration\ExtensionRegistry;
 use MediaWiki\User\UserIdentity;
 
@@ -32,10 +33,9 @@ use MediaWiki\User\UserIdentity;
  * reporter. Reporters already have their own glowthread/report records, so the hold is recorded
  * as done by the software instead (IP 127.0.0.1, no XFF and no user agent), as AbuseFilter does
  * for its system user. CheckUser's hook interfaces are not implemented, because CheckUser may
- * not be installed and their namespace moved between its branches.
+ * not be installed.
  *
- * Does nothing when CheckUser is not loaded. The service is fetched by name because its class
- * moved between CheckUser branches.
+ * Does nothing when CheckUser is not loaded.
  */
 class CheckUserHooks implements GlowThreadPostSavedHook, GlowThreadReportFiledHook {
 
@@ -74,7 +74,7 @@ class CheckUserHooks implements GlowThreadPostSavedHook, GlowThreadReportFiledHo
 	 * @param array &$row
 	 * @param UserIdentity $user
 	 * @param int $id Log ID
-	 * @param \RecentChange|null $rc
+	 * @param RecentChange|null $rc
 	 */
 	public function onCheckUserInsertLogEventRow( &$ip, &$xff, array &$row, $user, $id, $rc ): void {
 		if ( self::isAutoHold( $rc ) ) {
@@ -92,7 +92,7 @@ class CheckUserHooks implements GlowThreadPostSavedHook, GlowThreadReportFiledHo
 	 * @param string|false &$xff
 	 * @param array &$row
 	 * @param UserIdentity $user
-	 * @param \RecentChange|null $rc
+	 * @param RecentChange|null $rc
 	 */
 	public function onCheckUserInsertPrivateEventRow( &$ip, &$xff, array &$row, $user, $rc ): void {
 		if ( self::isAutoHold( $rc ) ) {
@@ -103,7 +103,7 @@ class CheckUserHooks implements GlowThreadPostSavedHook, GlowThreadReportFiledHo
 	}
 
 	/**
-	 * @param \RecentChange|null $rc
+	 * @param RecentChange|null $rc
 	 */
 	private static function isAutoHold( $rc ): bool {
 		return $rc

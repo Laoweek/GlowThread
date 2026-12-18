@@ -5,8 +5,6 @@ namespace MediaWiki\Extension\GlowThread\Special;
 use MediaWiki\Extension\GlowThread\GlowThreadConfig;
 use MediaWiki\Html\Html;
 use MediaWiki\SpecialPage\SpecialPage;
-use MediaWiki\User\User;
-use PermissionsError;
 
 /**
  * Special:GlowThread, the moderation hub. A shell for the ext.glowThread.admin app, which
@@ -18,8 +16,6 @@ class SpecialGlowThread extends SpecialPage {
 	private const RIGHT = 'glowthread-moderate';
 
 	public function __construct( private readonly GlowThreadConfig $config ) {
-		// The restriction is declared through the overrides below: passing it to the constructor
-		// is deprecated in 1.46, and 1.43 reads the property instead of getRestriction().
 		parent::__construct( 'GlowThread' );
 	}
 
@@ -28,19 +24,13 @@ class SpecialGlowThread extends SpecialPage {
 		return self::RIGHT;
 	}
 
-	/** @inheritDoc */
+	/**
+	 * Listed as restricted on Special:SpecialPages even where anonymous users hold the right,
+	 * which core's version would list as unrestricted.
+	 * @inheritDoc
+	 */
 	public function isRestricted() {
 		return true;
-	}
-
-	/** @inheritDoc */
-	public function userCanExecute( User $user ) {
-		return $user->isAllowed( self::RIGHT );
-	}
-
-	/** @inheritDoc */
-	protected function displayRestrictionError() {
-		throw new PermissionsError( self::RIGHT );
 	}
 
 	/** @inheritDoc */

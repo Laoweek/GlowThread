@@ -36,7 +36,7 @@ class UserMergeHooksTest extends MediaWikiIntegrationTestCase {
 		} );
 		$this->setService( 'GlowThread.CdnPurger', static fn ( $services ) => new CdnPurger(
 			$services->get( 'GlowThread.Config' ), $services->getUrlUtils(), $updater,
-			$services->getMainWANObjectCache()
+			$services->getWANObjectCache()
 		) );
 	}
 

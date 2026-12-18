@@ -57,19 +57,13 @@ class CheckUserAutoHoldTest extends MediaWikiIntegrationTestCase {
 
 		$db = $this->getDb();
 		$logId = (int)$this->gtLogRows( 'glowthread', 'autohold' )[0]->log_id;
-		// MediaWiki 1.43 keeps the user agent in the row, later versions in cu_useragent
-		$hasAgentColumn = $db->fieldExists( 'cu_log_event', 'cule_agent' );
-		$qb = $db->newSelectQueryBuilder()
-			->select( [ 'cule_ip_hex', 'cule_xff', 'cule_xff_hex' ] )
+		$rows = iterator_to_array( $db->newSelectQueryBuilder()
+			->select( [ 'cule_ip_hex', 'cule_xff', 'cule_xff_hex', 'agent' => 'cuua_text' ] )
 			->from( 'cu_log_event' )
+			->join( 'cu_useragent', null, 'cuua_id = cule_agent_id' )
 			->where( [ 'cule_log_id' => $logId ] )
-			->caller( __METHOD__ );
-		if ( $hasAgentColumn ) {
-			$qb->field( 'cule_agent', 'agent' );
-		} else {
-			$qb->join( 'cu_useragent', null, 'cuua_id = cule_agent_id' )->field( 'cuua_text', 'agent' );
-		}
-		$rows = iterator_to_array( $qb->fetchResultSet(), false );
+			->caller( __METHOD__ )
+			->fetchResultSet(), false );
 		$this->assertCount( 1, $rows );
 		$this->assertSame( IPUtils::toHex( '127.0.0.1' ), $rows[0]->cule_ip_hex );
 		$this->assertSame( '', $rows[0]->cule_xff );

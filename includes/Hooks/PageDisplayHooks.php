@@ -12,6 +12,7 @@ use MediaWiki\Html\Html;
 use MediaWiki\Output\Hook\BeforePageDisplayHook;
 use MediaWiki\Output\Hook\OutputPageParserOutputHook;
 use MediaWiki\Output\OutputPage;
+use MediaWiki\Page\Article;
 use MediaWiki\Page\Hook\ArticleViewFooterHook;
 
 /**
@@ -102,7 +103,7 @@ class PageDisplayHooks implements
 	}
 
 	/**
-	 * @param \Article $article
+	 * @param Article $article
 	 * @param bool $patrolFooterShown
 	 */
 	public function onArticleViewFooter( $article, $patrolFooterShown ) {

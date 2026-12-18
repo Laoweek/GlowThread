@@ -9,10 +9,8 @@ use MediaWiki\Extension\GlowThread\GlowThreadConfig;
  * notifications FlowThread stored keep rendering on wikis that used FlowThread (while
  * $wgGlowThreadLegacyCompat is on).
  *
- * Echo runs these hooks itself, so nothing here runs when Echo is not loaded. Types are
- * registered with the BeforeCreateEchoEvent hook because Echo on MediaWiki 1.43 ignores the
- * extension.json attributes. The Echo hook interfaces are not implemented on purpose: they
- * exist only when Echo is installed.
+ * Echo runs these hooks itself, so nothing here runs when Echo is not loaded. The Echo hook
+ * interfaces are not implemented on purpose: they exist only when Echo is installed.
  */
 class EchoSetupHooks {
 

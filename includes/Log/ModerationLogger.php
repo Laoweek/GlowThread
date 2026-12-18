@@ -2,13 +2,12 @@
 
 namespace MediaWiki\Extension\GlowThread\Log;
 
-use LogEntryBase;
-use LogPage;
-use ManualLogEntry;
-use MapCacheLRU;
 use MediaWiki\Deferred\DeferredUpdates;
 use MediaWiki\Extension\GlowThread\Model\PostRecord;
 use MediaWiki\Extension\GlowThread\Model\PostStatus;
+use MediaWiki\Logging\LogEntryBase;
+use MediaWiki\Logging\LogPage;
+use MediaWiki\Logging\ManualLogEntry;
 use MediaWiki\MediaWikiServices;
 use MediaWiki\Page\PageReference;
 use MediaWiki\Registration\ExtensionRegistry;
@@ -16,6 +15,7 @@ use MediaWiki\SpecialPage\SpecialPage;
 use MediaWiki\Title\TitleFactory;
 use MediaWiki\User\User;
 use MediaWiki\User\UserIdentity;
+use Wikimedia\ObjectCache\MapCacheLRU;
 use Wikimedia\Rdbms\IDatabase;
 use Wikimedia\Rdbms\IReadableDatabase;
 use Wikimedia\Timestamp\ConvertibleTimestamp;
@@ -377,7 +377,6 @@ class ModerationLogger {
 			static function () use ( $rc ) {
 				$services = MediaWikiServices::getInstance();
 				if ( !$services->getService( 'GlowThread.SettingsService' )->get( 'publicLog' ) ) {
-					// The service is fetched by name because its class moved between CheckUser branches
 					if ( ExtensionRegistry::getInstance()->isLoaded( 'CheckUser' )
 						&& $services->hasService( 'CheckUserInsert' )
 					) {
@@ -385,12 +384,7 @@ class ModerationLogger {
 					}
 					return;
 				}
-				if ( method_exists( $services, 'getRecentChangeFactory' ) ) {
-					// MediaWiki 1.45 and later, where RecentChange::save() is deprecated
-					$services->getRecentChangeFactory()->insertRecentChange( $rc );
-				} else {
-					$rc->save();
-				}
+				$services->getRecentChangeFactory()->insertRecentChange( $rc );
 			},
 			DeferredUpdates::POSTSEND,
 			$services->getConnectionProvider()->getPrimaryDatabase()

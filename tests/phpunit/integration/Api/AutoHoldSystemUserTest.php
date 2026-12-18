@@ -2,10 +2,10 @@
 
 namespace MediaWiki\Extension\GlowThread\Tests\Integration\Api;
 
-use DatabaseLogEntry;
 use MediaWiki\Deferred\DeferredUpdates;
 use MediaWiki\Extension\GlowThread\Log\ModerationLogger;
 use MediaWiki\Extension\GlowThread\Tests\Integration\ReporterTestTrait;
+use MediaWiki\Logging\DatabaseLogEntry;
 use MediaWiki\MainConfigNames;
 use MediaWiki\Request\FauxRequest;
 use MediaWiki\User\User;
@@ -63,7 +63,6 @@ class AutoHoldSystemUserTest extends GlowThreadApiTestCase {
 		$this->overrideConfigValues( [ MainConfigNames::PutIPinRC => true, 'GlowThreadAutoHoldReporters' => 1 ] );
 		$request = new FauxRequest();
 		$request->setIP( '198.51.100.77' );
-		// Also $wgRequest, which RecentChange reads on MediaWiki 1.43
 		$this->setRequest( $request );
 		$post = $this->gtPost( $this->gtUser(), $this->gtPage(), 'x' );
 		$this->assertStatusGood( $this->gtService( 'ReportService' )->report(
