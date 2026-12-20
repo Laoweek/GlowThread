@@ -38,7 +38,7 @@ jobs:
             source
             --lockfile=client/pnpm-lock.yaml
             --lockfile=tests/e2e/pnpm-lock.yaml
-            --lockfile=tests/e2e/old-chromium/pnpm-lock.yaml
+            --lockfile=tests/e2e/old-browsers/pnpm-lock.yaml
 
   workflows:
     name: Workflow security
