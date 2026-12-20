@@ -67,7 +67,7 @@ open http://localhost:8150/wiki/Sourdough_starter
 | `GLOWTHREAD_DEV_LEGACY` | `0` | `1` 加载 FlowThread 而不是 GlowThread |
 | `GLOWTHREAD_DEV_LEGACY_COMPAT` | `0` | `1` 开启 `$wgGlowThreadLegacyCompat`。不能与 `GLOWTHREAD_DEV_LEGACY=1` 同时使用 |
 | `GLOWTHREAD_DEV_DB` | `mariadb` | `mysql` 改为运行 MySQL 8.0（见 [MySQL](#mysql)） |
-| `GLOWTHREAD_DEV_MW_IMAGE` | `mediawiki:1.47` | 使用其他 MediaWiki 镜像，例如更新的 1.47 补丁版本 |
+| `GLOWTHREAD_DEV_MW_IMAGE` | `mediawiki:1.47.0`（在 `compose.yaml` 中按摘要固定） | 使用其他 MediaWiki 镜像，例如更新的 1.47 补丁版本 |
 | `GLOWTHREAD_DEV_LOAD_TEST_COMMENTS` | `400` | 在 `Sandbox/Load test` 上生成的评论数（仅在该页面还没有评论时生成，所以要与 `--reset` 一起使用） |
 
 每次运行 `setup.sh` 都要传入这些变量，例如 `GLOWTHREAD_DEV_PORT=8250 GLOWTHREAD_DEV_DIRECT_PORT=8251 ./setup.sh`。Compose 本身不读取 `.env.local`，所以请用 `./setup.sh` 启动整套服务。首次运行之后，直接运行 `docker compose up -d` 也可以（使用默认设置），因为数据库会保留创建时的密码。

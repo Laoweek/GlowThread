@@ -5,9 +5,10 @@ name: glowthread
 
 # The web server and the job runner share the code, the settings and the data volume.
 x-mediawiki: &mediawiki
-  # A moving tag on purpose, so the dev wiki gets MediaWiki 1.47 security releases. To pin an
-  # exact build, set GLOWTHREAD_DEV_MW_IMAGE to mediawiki:<version>@sha256:<digest>.
-  image: ${GLOWTHREAD_DEV_MW_IMAGE:-mediawiki:1.47}
+  # Pinned to 1.47.0: the 1.47.1 release ships guzzle 7.18.0 while its composer.json requires
+  # 7.17.0, so update.php refuses to run. Go back to the moving mediawiki:1.47 tag once a release
+  # fixes that. To use another build, set GLOWTHREAD_DEV_MW_IMAGE to mediawiki:<version>@sha256:<digest>.
+  image: ${GLOWTHREAD_DEV_MW_IMAGE:-mediawiki:1.47.0@sha256:88b61b3a523c170d60fd8770c632da393bf00d959c9fc4fb52ebf53bd8aaa115}
   restart: unless-stopped
   environment:
     # config/LocalSettings.php loads the installer output from the data volume, then the dev settings.

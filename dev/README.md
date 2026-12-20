@@ -67,7 +67,7 @@ Settings through environment variables:
 | `GLOWTHREAD_DEV_LEGACY` | `0` | `1` loads FlowThread instead of GlowThread |
 | `GLOWTHREAD_DEV_LEGACY_COMPAT` | `0` | `1` turns on `$wgGlowThreadLegacyCompat`. Cannot be combined with `GLOWTHREAD_DEV_LEGACY=1` |
 | `GLOWTHREAD_DEV_DB` | `mariadb` | `mysql` runs MySQL 8.0 instead (see [MySQL](#mysql)) |
-| `GLOWTHREAD_DEV_MW_IMAGE` | `mediawiki:1.47` | Another MediaWiki image, for example a newer 1.47 patch release |
+| `GLOWTHREAD_DEV_MW_IMAGE` | `mediawiki:1.47.0` (pinned by digest in `compose.yaml`) | Another MediaWiki image, for example a newer 1.47 patch release |
 | `GLOWTHREAD_DEV_LOAD_TEST_COMMENTS` | `400` | Comments generated on `Sandbox/Load test` (only when it has none, so use it with `--reset`) |
 
 Pass them to every `setup.sh` run, for example `GLOWTHREAD_DEV_PORT=8250 GLOWTHREAD_DEV_DIRECT_PORT=8251 ./setup.sh`. Compose itself does not read `.env.local`, so start the stack with `./setup.sh`. After a first run, a plain `docker compose up -d` also works (with the default settings), because the database keeps the passwords it was created with.
