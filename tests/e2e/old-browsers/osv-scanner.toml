@@ -4,10 +4,9 @@
 # which has no fixed release, and only use it to install browsers (and, in playwright-core 1.15.2,
 # to open traces), which this harness never asks them to do: setup.mjs downloads each build with fetch, checks a pinned SHA-256
 # and unpacks it with /usr/bin/ditto, and run.mjs only launches those local binaries (or, for
-# WebKit, the one in the pinned Playwright image). They also bring minimatch 3.1.5 through rimraf 3
-# and glob 7: outside their installers, rimraf only removes the profile folders they made with
-# mkdtemp, so no untrusted pattern reaches it, and they call rimraf without glob options, so glob
-# never gets the `ignore` option that its advisory is about. Test tooling, never shipped. Review
+# WebKit, the one in the pinned Playwright image). They also bring glob 7 through rimraf 3: outside
+# their installers, rimraf only removes the profile folders they made with mkdtemp, and they call
+# rimraf without glob options, so glob never gets the `ignore` option that its advisory is about. Test tooling, never shipped. Review
 # when the dates pass.
 
 [[IgnoredVulns]]
@@ -19,11 +18,6 @@ reason = "extract-zip 2.0.1 via puppeteer-core 8.0.0 and playwright-core 1.15.2 
 id = "GHSA-jmr9-qjv8-65gv"
 ignoreUntil = 2027-04-09
 reason = "extract-zip 2.0.1 via puppeteer-core 8.0.0 and playwright-core 1.15.2 and 1.18.1, used only by their browser installers and the 1.15.2 trace viewer, never called here (setup.mjs unpacks with ditto); no fixed version exists. Dev-only test tooling."
-
-[[IgnoredVulns]]
-id = "GHSA-g3hv-75wg-m249"
-ignoreUntil = 2027-04-09
-reason = "minimatch 3.1.5 via puppeteer-core 8.0.0 and playwright-core 1.15.2 and 1.18.1, rimraf 3 and glob 7. rimraf only gets mkdtemp profile folders here (their browser installers are never called), so no untrusted pattern reaches it. Dev-only test tooling."
 
 [[IgnoredVulns]]
 id = "GHSA-c6wh-w8c3-cv3g"

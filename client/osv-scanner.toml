@@ -1,0 +1,6 @@
+# OSV-Scanner exceptions for the client (pnpm-lock.yaml in this folder). Review when the dates pass.
+
+[[IgnoredVulns]]
+id = "GHSA-g2v6-rqmx-r4w6"
+ignoreUntil = 2027-01-20
+reason = "@vue/server-renderer 3.5.13 via vue 3.5.13, a dev dependency for types and unit tests that matches the Vue MediaWiki 1.47 ships. The advisory is about server-side rendering, which GlowThread never does: it renders in the browser with MediaWiki's own Vue, and never loads the server renderer."
