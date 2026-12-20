@@ -1,6 +1,6 @@
-// Old Chromium check, logged in: post with the emoji picker and an @mention, like and unlike.
+// Old browser check, logged in: post with the emoji picker and an @mention, like and unlike.
 //   node login-cookies.mjs Alice
-//   node run.mjs 'http://localhost:8151/index.php?title=Sandbox&useskin=vector' --cookies .cache/Alice.cookies.json --scenario scenarios/writer.mjs --out shots/c90-writer.png
+//   node run.mjs 'http://localhost:8151/index.php?title=Sandbox&useskin=vector' --cookies .cache/Alice.cookies.json --scenario scenarios/writer.mjs --out shots/chromium90-writer.png
 //   rm .cache/Alice.cookies.json
 const wait = (page, fn, arg, timeout = 20000) => page.waitForFunction(fn, { timeout }, arg)
 const CAKE = '\u{1F382}' // labelled with itself in the emoji picker
@@ -11,7 +11,7 @@ export default async function (page, { sleep, screenshot, options }) {
   await page.evaluate(() => document.getElementById('glowthread').scrollIntoView())
   await wait(page, () => document.querySelector('#glowthread textarea') && !document.querySelector('#glowthread .gt-pulse'))
   await page.click('#glowthread textarea')
-  const text = 'Chromium 90 test ' + Date.now().toString(36)
+  const text = 'Old browser test ' + Date.now().toString(36)
   await page.keyboard.type(text + ' @Bo')
   await wait(page, () => document.querySelector('[role="listbox"] [role="option"]'))
   r.mentionOptions = await page.evaluate(() => Array.from(document.querySelectorAll('[role="listbox"] [role="option"]')).map((o) => o.textContent.trim()))

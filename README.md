@@ -260,7 +260,7 @@ The browser tests (Playwright) run against the development wiki, in the skins, m
 
 The comment section and the moderation hub work in Chrome and Android WebView 87 or later, Edge 88 or later, Safari and iOS 14 or later, and Firefox 78 or later. The floor is low on purpose, so that older in-app browsers on phones work. The build checks the bundles against it: the JavaScript is ES2017, and CSS that these browsers would drop fails the build, apart from a few features that only change the look slightly: Safari 14.0 shows tighter spacing, and Safari before 15.4 draws its own focus ring.
 
-The browser tests run in Chromium on Vector 2022 (desktop, light and dark), legacy Vector (desktop), Minerva (phone) and Citizen (phone, light and dark), and in WebKit on legacy Vector (desktop). A separate check loads the comment section in Chromium 90. Firefox is not tested.
+The browser tests run in Chromium on Vector 2022 (desktop, light and dark), legacy Vector (desktop), Minerva (phone) and Citizen (phone, light and dark), in WebKit on legacy Vector (desktop) and in Firefox on Vector 2022 (desktop), each in the latest version Playwright ships. A separate check runs the comment section and the moderation hub in old browsers: Chromium 90, close to the oldest supported, and the Baseline 2021 versions of each engine (Chromium 96, Firefox 95, and the WebKit closest to Safari 15.2).
 
 Without JavaScript the page shows a short notice in place of the comments. If the app cannot load, the reserved space is removed and the article stays as it is.
 

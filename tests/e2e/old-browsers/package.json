@@ -1,13 +1,16 @@
 {
-  "name": "glowthread-old-chromium",
+  "name": "glowthread-old-browsers",
   "private": true,
   "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@12.26.0",
   "scripts": {
-    "setup": "node setup.mjs"
+    "setup": "node setup.mjs",
+    "check": "node check.mjs"
   },
   "dependencies": {
+    "playwright-core-1.15": "npm:playwright-core@1.15.2",
+    "playwright-core-1.18": "npm:playwright-core@1.18.1",
     "puppeteer-core": "8.0.0"
   }
 }

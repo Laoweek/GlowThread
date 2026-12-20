@@ -79,7 +79,7 @@ The browser floor (Chrome 87, Safari 14, Firefox 78), the rules for right-to-lef
 
    A full run takes about 7 minutes with one worker. `cdn.spec.ts` goes through Varnish on port 8150 (`GT_CDN`). The tests for the FlowThread compatibility API skip unless the wiki runs with it on (`GLOWTHREAD_DEV_LEGACY_COMPAT=1 ./setup.sh` in `dev/`).
 
-The header of `tests/e2e/playwright.config.ts` lists the projects and the environment variables, such as `GT_WIKI` for the wiki's address. `tests/e2e/old-chromium/` checks the comment section in a real Chromium 90, close to the oldest browser engine GlowThread supports. It runs on macOS with Apple silicon only.
+The header of `tests/e2e/playwright.config.ts` lists the projects and the environment variables, such as `GT_WIKI` for the wiki's address. `tests/e2e/old-browsers/` checks the comment section and the moderation hub in real old browsers: Chromium 90, close to the oldest browser engine GlowThread supports, and the Baseline 2021 versions of Chromium, Firefox and WebKit (`node check.mjs` runs them all). It runs on macOS with Apple silicon only, with Docker for Firefox and WebKit.
 
 ## Messages and languages
 

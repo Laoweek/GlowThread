@@ -1,30 +1,31 @@
-# OSV-Scanner exceptions for the old-Chromium test harness (pnpm-lock.yaml in this folder).
-# puppeteer-core 8.0.0 is pinned because its DevTools protocol matches Chromium 90. It depends
-# on extract-zip 2.0.1, which has no fixed release. extract-zip is only used by puppeteer's
-# BrowserFetcher (download and install), which this harness never calls: setup.mjs downloads
-# Chromium with fetch, checks a pinned SHA-256 and unpacks it with /usr/bin/ditto, and run.mjs
-# only launches that local binary. puppeteer-core also brings minimatch 3.1.5 through rimraf 3
-# and glob 7: outside BrowserFetcher, rimraf only removes the profile folder that puppeteer made
-# with mkdtemp, so no untrusted pattern reaches it. puppeteer-core calls rimraf without glob
-# options, so glob never gets the `ignore` option that its advisory is about. Test tooling, never
-# shipped. Review when the dates pass.
+# OSV-Scanner exceptions for the old-browser test harness (pnpm-lock.yaml in this folder).
+# puppeteer-core 8.0.0, playwright-core 1.15.2 and playwright-core 1.18.1 are pinned because their
+# protocols match the old browser builds (browsers.mjs). All three depend on extract-zip 2.0.1,
+# which has no fixed release, and only use it to install browsers (and, in playwright-core 1.15.2,
+# to open traces), which this harness never asks them to do: setup.mjs downloads each build with fetch, checks a pinned SHA-256
+# and unpacks it with /usr/bin/ditto, and run.mjs only launches those local binaries (or, for
+# WebKit, the one in the pinned Playwright image). They also bring minimatch 3.1.5 through rimraf 3
+# and glob 7: outside their installers, rimraf only removes the profile folders they made with
+# mkdtemp, so no untrusted pattern reaches it, and they call rimraf without glob options, so glob
+# never gets the `ignore` option that its advisory is about. Test tooling, never shipped. Review
+# when the dates pass.
 
 [[IgnoredVulns]]
 id = "GHSA-7pqw-9j4j-h8q3"
 ignoreUntil = 2027-04-09
-reason = "extract-zip 2.0.1 via puppeteer-core 8.0.0 BrowserFetcher, never called here (setup.mjs unpacks with ditto); no fixed version exists. Dev-only test tooling."
+reason = "extract-zip 2.0.1 via puppeteer-core 8.0.0 and playwright-core 1.15.2 and 1.18.1, used only by their browser installers and the 1.15.2 trace viewer, never called here (setup.mjs unpacks with ditto); no fixed version exists. Dev-only test tooling."
 
 [[IgnoredVulns]]
 id = "GHSA-jmr9-qjv8-65gv"
 ignoreUntil = 2027-04-09
-reason = "extract-zip 2.0.1 via puppeteer-core 8.0.0 BrowserFetcher, never called here (setup.mjs unpacks with ditto); no fixed version exists. Dev-only test tooling."
+reason = "extract-zip 2.0.1 via puppeteer-core 8.0.0 and playwright-core 1.15.2 and 1.18.1, used only by their browser installers and the 1.15.2 trace viewer, never called here (setup.mjs unpacks with ditto); no fixed version exists. Dev-only test tooling."
 
 [[IgnoredVulns]]
 id = "GHSA-g3hv-75wg-m249"
 ignoreUntil = 2027-04-09
-reason = "minimatch 3.1.5 via puppeteer-core 8.0.0, rimraf 3 and glob 7. rimraf only gets the mkdtemp profile folder here (BrowserFetcher is never called), so no untrusted pattern reaches it. Dev-only test tooling."
+reason = "minimatch 3.1.5 via puppeteer-core 8.0.0 and playwright-core 1.15.2 and 1.18.1, rimraf 3 and glob 7. rimraf only gets mkdtemp profile folders here (their browser installers are never called), so no untrusted pattern reaches it. Dev-only test tooling."
 
 [[IgnoredVulns]]
 id = "GHSA-c6wh-w8c3-cv3g"
 ignoreUntil = 2027-04-09
-reason = "glob 7.2.3 via puppeteer-core 8.0.0 and rimraf 3. The advisory is an absolute ignore pattern bypassed under a path with braces, and puppeteer-core calls rimraf without glob options, so glob never gets one. No fix in glob 7. Dev-only test tooling."
+reason = "glob 7.2.3 via puppeteer-core 8.0.0, playwright-core 1.15.2 and 1.18.1, and rimraf 3. The advisory is an absolute ignore pattern bypassed under a path with braces, and they call rimraf without glob options, so glob never gets one. No fix in glob 7. Dev-only test tooling."

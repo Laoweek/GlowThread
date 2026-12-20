@@ -4,7 +4,7 @@ name: End-to-end
 # image, MariaDB, Varnish and a job runner, seeded with the content in dev/seed. Too slow
 # for every push, so nightly and on demand.
 # It tests the committed build in resources/dist (CI checks that it matches the source).
-# tests/e2e/old-chromium (Chromium 90 for macOS arm64 only) does not run here.
+# tests/e2e/old-browsers (old browser builds, for macOS arm64 with Docker) does not run here.
 on:
   schedule:
     - cron: '41 18 * * *' # 18:41 UTC
@@ -48,8 +48,8 @@ jobs:
         working-directory: tests/e2e
         run: |
           pnpm install --frozen-lockfile
-          # The projects in playwright.config.ts use Chromium and WebKit.
-          pnpm exec playwright install --with-deps chromium webkit
+          # The projects in playwright.config.ts use Chromium, WebKit and Firefox.
+          pnpm exec playwright install --with-deps chromium webkit firefox
       # A trace (screenshots, DOM, network) of each failed test goes into .results.
       - name: Playwright
         timeout-minutes: 30

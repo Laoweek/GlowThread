@@ -19,7 +19,7 @@ Run in `client/` with Node 26 and pnpm 12 (`packageManager` in package.json):
 | `pnpm tokens css`, `pnpm tokens docs` | Writes `src/design/tokens.css` and the token tables of `docs/theming.md` and `docs/zh-CN/theming.md` from `src/design/tokens.json` ([design tokens](#design-tokens)), and their part tables from `src/design/parts.ts` ([part hooks](#part-hooks)) |
 | `pnpm typecheck` | `vue-tsc` (stay on TypeScript 6: TypeScript 7 breaks the Vue SFC compiler) |
 
-End-to-end tests against the dev wiki live in `tests/e2e/` (Playwright, all skins) and `tests/e2e/old-chromium/` (a real Chromium 90).
+End-to-end tests against the dev wiki live in `tests/e2e/` (Playwright, all skins) and `tests/e2e/old-browsers/` (real old browsers: Chromium 90 and the Baseline 2021 versions of Chromium, Firefox and WebKit).
 
 ## Browser floor
 

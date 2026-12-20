@@ -19,7 +19,7 @@ GlowThread 的浏览器端：文章下方的评论区（`src/comments/`）、Spe
 | `pnpm tokens css`、`pnpm tokens docs` | 根据 `src/design/tokens.json` 写入 `src/design/tokens.css`，以及 `docs/theming.md` 和 `docs/zh-CN/theming.md` 中的令牌表格（见[设计令牌](#设计令牌)），并根据 `src/design/parts.ts` 写入这两个文档中的部件表格（见[部件钩子](#部件钩子)） |
 | `pnpm typecheck` | `vue-tsc`（请停留在 TypeScript 6：TypeScript 7 会破坏 Vue SFC 编译器） |
 
-针对开发用维基的端到端测试位于 `tests/e2e/`（Playwright，所有皮肤）和 `tests/e2e/old-chromium/`（真实的 Chromium 90）。
+针对开发用维基的端到端测试位于 `tests/e2e/`（Playwright，所有皮肤）和 `tests/e2e/old-browsers/`（真实的旧浏览器：Chromium 90，以及 Chromium、Firefox 和 WebKit 的 Baseline 2021 版本）。
 
 ## 浏览器下限
 

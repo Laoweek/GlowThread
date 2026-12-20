@@ -79,7 +79,7 @@ pnpm build
 
    完整运行一次约需 7 分钟，使用一个 worker。`cdn.spec.ts` 经由 8150 端口上的 Varnish（`GT_CDN`）运行。FlowThread 兼容 API 的测试只有在维基开启该功能时才会运行（在 `dev/` 中执行 `GLOWTHREAD_DEV_LEGACY_COMPAT=1 ./setup.sh`），否则跳过。
 
-`tests/e2e/playwright.config.ts` 的开头部分列出了各个项目和环境变量，例如表示维基地址的 `GT_WIKI`。`tests/e2e/old-chromium/` 在真实的 Chromium 90 中检查评论区，它接近 GlowThread 支持的最旧浏览器引擎。它只能在 Apple 芯片的 macOS 上运行。
+`tests/e2e/playwright.config.ts` 的开头部分列出了各个项目和环境变量，例如表示维基地址的 `GT_WIKI`。`tests/e2e/old-browsers/` 在真实的旧浏览器中检查评论区和管理中心：接近 GlowThread 支持的最旧浏览器引擎的 Chromium 90，以及 Chromium、Firefox 和 WebKit 的 Baseline 2021 版本（`node check.mjs` 会全部运行）。它只能在 Apple 芯片的 macOS 上运行，Firefox 和 WebKit 需要 Docker。
 
 ## 消息和语言
 

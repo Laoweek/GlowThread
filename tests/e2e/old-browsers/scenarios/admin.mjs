@@ -1,9 +1,9 @@
-// Old Chromium check of the moderation hub (Special:GlowThread) as a moderator: the queue
+// Old browser check of the moderation hub (Special:GlowThread) as a moderator: the queue
 // mounts with counts and items, the keyboard moves focus and selects, the bulk bar and the
 // record panel show, the shortcut sheet opens, and the settings view renders.
 //   node login-cookies.mjs Moderator
 //   node run.mjs 'http://localhost:8151/index.php?title=Special:GlowThread/queue&tab=all&useskin=vector' \
-//     --cookies .cache/Moderator.cookies.json --scenario scenarios/admin.mjs --out shots/c90-admin.png
+//     --cookies .cache/Moderator.cookies.json --scenario scenarios/admin.mjs --out shots/chromium90-admin.png
 //   rm .cache/Moderator.cookies.json
 const wait = (page, fn, timeout = 20000) => page.waitForFunction(fn, { timeout })
 

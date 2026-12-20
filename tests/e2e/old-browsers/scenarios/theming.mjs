@@ -1,9 +1,9 @@
-// Old Chromium check of theming, logged out: GlowThread's defaults render (each public
+// Old browser check of theming, logged out: GlowThread's defaults render (each public
 // --glowthread-* property is read with a fallback), site CSS reaches the section and the
 // overlay container, the three-ID escape hatch wins, and the night switch class works.
 // Throws (exit code 1) on the first value that differs. Expected defaults come from the
 // token registry (client/src/design/tokens.json).
-//   node run.mjs 'http://localhost:8151/index.php?title=Sourdough_starter&useskin=vector-2022' --scenario scenarios/theming.mjs --out shots/c90-theming.png
+//   node run.mjs 'http://localhost:8151/index.php?title=Sourdough_starter&useskin=vector-2022' --scenario scenarios/theming.mjs --out shots/chromium90-theming.png
 import { readFileSync } from 'node:fs'
 
 const registry = JSON.parse(readFileSync(new URL('../../../../client/src/design/tokens.json', import.meta.url), 'utf8'))

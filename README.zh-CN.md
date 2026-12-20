@@ -260,7 +260,7 @@ cd dev
 
 评论区和管理中心支持 Chrome 和 Android WebView 87 及以上、Edge 88 及以上、Safari 和 iOS 14 及以上，以及 Firefox 78 及以上。最低版本有意定得较低，以便手机上较旧的应用内浏览器也能使用。构建时会按这个最低版本检查代码包：JavaScript 为 ES2017，这些浏览器会丢弃的 CSS 会导致构建失败，只有少数只让外观略有不同的特性例外：Safari 14.0 中的间距稍紧一些，Safari 15.4 之前的版本会绘制自己的焦点框。
 
-浏览器测试在 Chromium 中覆盖 Vector 2022（桌面，浅色和深色）、旧版 Vector（桌面）、Minerva（手机）和 Citizen（手机，浅色和深色），在 WebKit 中覆盖旧版 Vector（桌面）。另有一项检查在 Chromium 90 中加载评论区。Firefox 没有经过测试。
+浏览器测试在 Chromium 中覆盖 Vector 2022（桌面，浅色和深色）、旧版 Vector（桌面）、Minerva（手机）和 Citizen（手机，浅色和深色），在 WebKit 中覆盖旧版 Vector（桌面），在 Firefox 中覆盖 Vector 2022（桌面），均使用 Playwright 提供的最新版本。另有一项检查在旧浏览器中运行评论区和管理中心：接近最旧支持版本的 Chromium 90，以及各引擎的 Baseline 2021 版本（Chromium 96、Firefox 95，以及最接近 Safari 15.2 的 WebKit）。
 
 没有 JavaScript 时，页面会在评论的位置显示一条简短提示。如果应用无法加载，预留的空间会被移除，文章保持原样。
 

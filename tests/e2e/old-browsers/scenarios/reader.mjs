@@ -1,8 +1,8 @@
-// Old Chromium check, logged out: the section mounts, looks right and its controls work.
+// Old browser check, logged out: the section mounts, looks right and its controls work.
 // Starts on the showcase page (its 11-reply conversation unfolds in place), then opens the
 // load-test page for the popular strip, which shows only when the first page of Newest does
 // not hold every comment, and reveals its comment in the "Conversation" box above the list.
-//   node run.mjs 'http://localhost:8151/index.php?title=Sourdough_starter&useskin=vector' --scenario scenarios/reader.mjs --out shots/c90-reader.png
+//   node run.mjs 'http://localhost:8151/index.php?title=Sourdough_starter&useskin=vector' --scenario scenarios/reader.mjs --out shots/chromium90-reader.png
 import { PAGES } from '../../lib/wiki.mjs'
 
 const wait = (page, fn, timeout = 20000) => page.waitForFunction(fn, { timeout })
@@ -44,13 +44,13 @@ export default async function (page, { sleep, screenshot, viewport, options }) {
   r.repliesLink = await page.evaluate(() => {
     const b = Array.from(document.querySelectorAll('#glowthread ol > li > article button')).find((x) => /^Show \d+ (more )?repl/.test(x.textContent.trim()))
     if (!b) return null
-    b.setAttribute('data-c90', 'replies')
+    b.setAttribute('data-gt-old', 'replies')
     return b.textContent.trim()
   })
   if (r.repliesLink) {
-    const thread = await page.evaluate(() => document.querySelector('[data-c90="replies"]').closest('ol > li > article').getAttribute('data-comment'))
+    const thread = await page.evaluate(() => document.querySelector('[data-gt-old="replies"]').closest('ol > li > article').getAttribute('data-comment'))
     // A click on the element itself: on phones the like toast may still float over it.
-    await page.$eval('[data-c90="replies"]', (b) => b.click())
+    await page.$eval('[data-gt-old="replies"]', (b) => b.click())
     await page.waitForFunction((id) => !document.querySelector('#gt-r-list-' + id + '[aria-busy="true"]') && document.querySelector('#glowthread [data-comment="' + id + '"] button[aria-expanded="true"]'), { timeout: 20000 }, thread)
     r.repliesShown = await page.evaluate((id) => document.querySelectorAll('#glowthread ol > li > article[data-comment="' + id + '"] article').length, thread)
     r.repliesFocus = await page.evaluate(() => document.activeElement.getAttribute('data-comment'))

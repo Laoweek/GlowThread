@@ -6,7 +6,7 @@
 // write make their own comments (on "Sandbox") and clean up what would get in the way.
 // Screenshots for the design review: node scripts/review-shots.mjs (.impeccable/review/).
 // Screenshots for the README: node scripts/docs-shots.mjs (docs/images/, docs/zh-CN/images/).
-// The old-browser check (Chromium 90) lives in old-chromium/.
+// The old-browser check (Chromium 90 and Baseline 2021 browsers) lives in old-browsers/.
 // GT_WIKI selects the wiki (default: Apache directly, http://localhost:8151, so anonymous
 // page HTML is never served stale from Varnish). cdn.spec.ts goes through Varnish (GT_CDN,
 // default http://localhost:8150). Functional tests run on Vector 2022 (desktop) and Minerva
@@ -18,6 +18,7 @@ const phone = devices['Pixel 7']
 const desktop = { viewport: { width: 1440, height: 900 } }
 const functional = /(reader|threads|writer|mentions|moderator|states|load|admin|security|i18n|compat|cdn)\.spec\.ts/
 const skins = /(skins|admin-skins|theming)\.spec\.ts/
+const engines = /(reader|threads|writer|mentions|skins|admin-skins|theming)\.spec\.ts/
 
 export default defineConfig({
   testDir: './specs',
@@ -36,9 +37,9 @@ export default defineConfig({
     { name: 'vector-2022-night', testMatch: skins, use: { ...desktop, gtSkin: 'vector-2022', gtNight: true } },
     { name: 'citizen-phone', testMatch: skins, use: { ...phone, gtSkin: 'citizen' } },
     { name: 'citizen-phone-night', testMatch: skins, use: { ...phone, gtSkin: 'citizen', gtNight: true } },
-    // Safari's engine, on legacy Vector, so the older skin also runs the reader and writer
-    // flows. There is no Firefox project yet: Playwright's Firefox does not start in a
-    // sandboxed macOS shell ("Could not find profile folder").
-    { name: 'webkit', testMatch: /(reader|threads|writer|mentions|skins|admin-skins|theming)\.spec\.ts/, use: { ...devices['Desktop Safari'], ...desktop, gtSkin: 'vector' } },
+    // The latest Safari and Firefox engines run the reader and writer flows, Safari's on legacy
+    // Vector, so the older skin runs them too. The oldest browsers are in old-browsers/.
+    { name: 'webkit', testMatch: engines, use: { ...devices['Desktop Safari'], ...desktop, gtSkin: 'vector' } },
+    { name: 'firefox', testMatch: engines, use: { ...devices['Desktop Firefox'], ...desktop, gtSkin: 'vector-2022' } },
   ],
 })
